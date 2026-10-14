@@ -1,0 +1,22 @@
+# Notifications and localization
+
+## Scope and boundaries
+Deliver operational alerts through in-app inbox and configurable external channels, and localize customer-facing and staff-facing text for Pakistan retail. Initial locales should be explicitly selected by product owners (for example English and Urdu); unsupported locales fall back predictably. Notifications are not the system of record and must not promise delivery when a third-party provider is unavailable.
+
+## Workflows
+1. A domain event (low stock, approval request, backup failure or other subscribed event) creates a notification intent after the business transaction commits. Resolve recipients by current tenant/store scope and preferences.
+2. Render a versioned template in the recipient's locale, queue delivery per channel and record status. Retry transient failures with a bound and dead-letter permanent failures for operator review.
+3. The user opens the inbox or follows a deep link; recheck permission against the underlying record. Mark read separately from delivered. Let users change locale, channel preferences and quiet hours within policy-required alert constraints.
+
+## Data and business rules
+Intent contains stable event ID, tenant/store, template key/version, safe parameters, recipient ID, channel, locale, scheduled time, delivery status, provider message reference and retry history. Deduplicate on event, recipient and channel; distinct reminders use distinct intent IDs. Store timestamps in UTC and render local dates for store/user timezone; format PKR amounts, decimal quantities and phone numbers according to locale while keeping numeric values unchanged. External messages minimize personal or financial detail and omit credentials; enforce consent and unsubscribe preferences where applicable. Provide right-to-left layout tests for Urdu and accessible fallback for missing translations.
+
+## Edge cases, permissions and acceptance
+Handle stale recipients, reassigned stores, missing translations, invalid phone numbers, bounced messages, quiet-hour boundaries, provider timeouts and duplicate event deliveries. Security-critical alerts may bypass quiet hours only under an explicit policy. Admins manage templates and mandatory subscriptions; users manage optional preferences; viewing any linked record requires its own authorization. Acceptance: duplicated source events yield one notification per recipient/channel; English and Urdu examples render readable amounts/dates and correct direction; revoked users cannot open linked records; provider failure retains an actionable failed state without losing the source event.
+
+## Accepted review closure requirements
+- [Platform reads](../../design/contracts/platform-reads.md#notification-administration-and-server-preview) defines paginated template/policy/endpoint list/detail and delivery detail DTOs. Reload editors with current ETags; mask endpoint destinations and never expose proofs/tokens.
+- Draft-only template PATCH and new-version POST protect immutable publications; each new version requires fresh review. Versioned policy edits select a compatible published version, and reviewed quiet-hour bypass cannot override consent.
+- Provide side-effect-free `POST /api/v1/notification-templates/{id}/previews {expectedVersion,parameters,locale,timezone}` for the saved exact version. Return resolved fallback/direction/rendered text/errors/warnings; validate safe parameters and ETag without logging content or creating intent/delivery/provider calls. Preview proves ERP rendering only, not provider appearance or successful delivery.
+- Use [browser session](../../design/contracts/browser-session.md), [read models](../../design/contracts/read-models.md) and [operation recovery](../../design/contracts/operation-recovery.md). Register mutations before sending `Operation-Id`/`Idempotency-Key`; scoped operation list/detail recovers receipts atomically recorded with local changes. Uncertain external delivery stays RECONCILING without a new-key send; one-use verification/callbacks/preview retain dedicated protocols.
+- Acceptance: reload administration, reject stale edits/published mutation/unsafe preview inputs, show locale fallback, and confirm preview sends nothing. Revocation masks/denies prior scope; response loss recovers one mutation and cannot replay proof or resend uncertain delivery. [Pilot acceptance](../../design/pilot-acceptance.md) requires implementation evidence; the APIs here are accepted design only.

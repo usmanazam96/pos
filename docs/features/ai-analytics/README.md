@@ -1,0 +1,23 @@
+# AI analytics
+
+## Scope and boundaries
+Offer decision support for stock demand, anomalous transactions and sales trends using authorized ERP data. Predictions are advisory, never automatic stock, price, payment or tax mutations. Start with explainable baselines and explicit evaluation against them; do not label a feature as accurate without measured results for local stores and seasonal patterns.
+
+## Workflows
+1. A scheduled pipeline reads scoped sales, returns, inventory and calendar signals from a read-only reporting feed; validates completeness and records an extraction watermark.
+2. Train or update a versioned model on historical periods; evaluate against a naive baseline with a time-based holdout, including sparse/new products and holidays where data exists. Approve deployment only when preset quality and safety criteria are met.
+3. Generate store/SKU forecasts with horizon, uncertainty and data-as-of timestamp, or anomaly flags with reason codes. A manager reviews source records and optionally creates a normal ERP action through existing authorization and audit paths.
+4. Monitor data drift, error by store/category and feedback; roll back to the previous model or baseline when thresholds are breached.
+
+## Data and business rules
+Define training window, store/SKU mapping, transaction status, returns/void treatment, promotions, stockouts and timezone before aggregation. Keep model version, dataset window, feature schema, evaluation metrics, lineage, run ID and prediction expiry. Restrict personal data and minimize identifiers; do not send customer or payment data to external model services without approved contracts and privacy review. Separate training permissions from store-level prediction access. For demand forecasts measure MAE/WAPE with zero-demand handling and compare to baseline; for anomaly detection review precision and false-positive burden on labeled cases before alerting.
+
+## Edge cases, permissions and acceptance
+Cover missing history, cold-start SKUs, seasonality including Ramadan/Eid, extreme outliers, backdated transactions, stockouts and delayed sync. Suppress or label low-confidence predictions instead of presenting false precision. Only analysts can configure/train models; authorized managers view their store's predictions; no cross-tenant training unless explicitly approved and isolated. Acceptance: reproducible seeded evaluation produces recorded baseline and candidate metrics, withheld periods do not leak into training, each prediction has provenance and freshness, revoked store access blocks results, and no AI recommendation commits business changes unaided.
+
+## Accepted review closure requirements
+- Provide policy/model-registry/deployment list/detail, model-run discovery and versioned forecast detail as [platform read DTOs](../../design/contracts/platform-reads.md#analytics-registry-runs-and-advisory-planning-handoff). Expose evaluation digest, lineage, metrics, approvals and compatible rollback references without training data leakage; keep training and deployment grants separate.
+- An explicit `POST /api/v1/analytics/forecasts/{id}/planning-handoffs` accepts supplier/location/needed-by, selected quantity, reason and expected forecast version; it requires current ETag plus forecast-read and plan-create permission. Delegate to [supplier planning](../supplier-order-planning/README.md) for **an advisory draft only**, retaining source/model version, data-as-of/expiry and chosen quantity/reason. List/detail handoff reads recover that draft reference.
+- Reject stale, expired, incomplete or ineligible forecasts and unauthorized location/SKU/unit scope. Normal plan calculation, review and conversion remain mandatory; handoff cannot create demand, allocation, reservation, PO, transmission, payment or stock posting, nor activate [pricing/promotions](../pricing-promotions/README.md).
+- Apply [browser session](../../design/contracts/browser-session.md), [read models](../../design/contracts/read-models.md) and [operation recovery](../../design/contracts/operation-recovery.md): durable registration, `Operation-Id`/`Idempotency-Key`, scoped recovery list/detail and atomic local draft/receipt. Unknown external outcomes stay RECONCILING without a new-key retry.
+- Acceptance: reload registry/run/deployment evidence, reject stale approval/forecast, recover one advisory draft after response loss, and deny revoked forecast/plan scope. No purchasing effect occurs until the ordinary planning workflow authorizes it. [Pilot acceptance](../../design/pilot-acceptance.md) is an evidence gate; these are accepted designs, not implemented APIs or measured prediction accuracy.

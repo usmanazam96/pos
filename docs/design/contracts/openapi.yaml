@@ -1,0 +1,1948 @@
+openapi: 3.1.0
+jsonSchemaDialect: https://spec.openapis.org/oas/3.1/dialect/base
+info:
+  title: POS shared browser and operation recovery API
+  version: 0.1.0
+  description: |
+    Proposed shared-core contract, plus the supplemental current-access read.
+    Not a description of deployed endpoints; backend/README.md tracks implemented slices.
+    Covers browser authentication, context selection, step-up, session lifecycle,
+    current-user access, and durable operation registration/discovery/reconciliation/cancellation.
+    Domain commands, domain reads, history, jobs, machine/mobile authentication,
+    and provider callbacks are specified separately in the feature API Markdown.
+    This is not a generic command executor or a replacement for owner receipts.
+    Sources: browser-session.md, operation-recovery.md, read-models.md and the
+    problem envelope in ../architecture.md. Domain APIs should reuse the shared
+    parameters and schemas when they are added to an executable specification.
+
+    HTTPS and same-origin browser requests are mandatory. Tenant identity comes
+    only from the verified session; a branch/business selector is not authority.
+    Every POST here, including /operations routes, requires X-CSRF-Token and an
+    exact allowlisted Origin. Anonymous means no authenticated identity, not an
+    exemption from login CSRF: GET /browser/csrf first establishes a pre-login
+    cookie. Never enable credentialed cross-origin reads. All responses, including
+    errors, use Cache-Control: no-store. Never return access/refresh tokens.
+    Background polling does not extend operator activity or session expiry.
+
+    Documented shared baseline: the pre-login cookie is named
+    __Host-pos-pre-session; context-options uses a bounded Page
+    of BusinessOption; login after final credential/MFA verification issues a
+    restricted authenticated cookie and returns 409 CONTEXT_SELECTION_REQUIRED
+    if no business context can yet be chosen. The client then fetches /csrf and
+    /context-options and submits /context-switch; an MFA challenge alone never
+    authenticates a session. Otherwise final login returns 200 AUTHENTICATED
+    with Context. This flow grants no business access before all required factors
+    succeed. Token/key bounds, quoted numeric ETags, digest encoding and shared
+    error codes below are baseline wire conventions.
+servers:
+  - url: /api/v1
+    description: Same-origin HTTPS deployment; never a client-selected proxy target.
+security:
+  - BrowserSession: []
+tags:
+  - name: Browser session
+    description: Cookie-based browser adapter over the existing identity service.
+  - name: Operations
+    description: Authorized durable discovery over authoritative owner receipts.
+  - name: Current access
+    description: Supplemental self-context only; never authority for domain commands.
+paths:
+  /access/me:
+    get:
+      tags: [Current access]
+      operationId: getCurrentAccess
+      summary: Read the verified current user's scoped access
+      description: |
+        Requires a verified browser session with a selected business context.
+        Re-evaluates active user/session, business epoch, selected branch membership
+        and live role grants. Client-supplied tenant or branch selectors confer
+        no authority. Does not extend expiry, rotate cookies or return secrets.
+        Field capabilities are empty until domain field-policy handlers are installed.
+        This UI read is not a substitute for server object/action/field checks.
+      responses:
+        '200':
+          description: Current access in the verified session scope.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentAccess'
+        '401':
+          description: SESSION_EXPIRED; missing, invalid, rotated, disabled or expired session.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: FORBIDDEN; the selected branch is no longer authorized.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: CONTEXT_SELECTION_REQUIRED; select an authorized business first.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: AUTHORIZATION_UNAVAILABLE; authorization storage is unavailable, fail closed.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /browser/csrf:
+    get:
+      tags: [Browser session]
+      operationId: getBrowserCsrf
+      summary: Obtain a session-bound CSRF token
+      description: |
+        Anonymous bootstrap needs no existing cookie. Establish a five-minute
+        pre-login cookie when anonymous; otherwise bind the token to the current
+        session, including a verified context-selection session. No business
+        side effects. A pre-login token does not authorize business reads.
+      security:
+        - {}
+        - BrowserSession: []
+      responses:
+        '200':
+          description: Token for the pre-login or current authenticated session.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+            Set-Cookie:
+              $ref: '#/components/headers/PreLoginCookie'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CsrfTokenResponse'
+              example:
+                csrfToken: example-opaque-csrf-token-not-a-real-secret
+                expiresAt: '2026-09-30T12:05:00Z'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /browser/login:
+    post:
+      tags: [Browser session]
+      operationId: loginBrowser
+      summary: Verify credentials and, when required, complete login MFA
+      description: |
+        No authenticated identity is required. Obtain a pre-login cookie/token
+        from /csrf first; validate its CSRF token and Origin before credentials.
+        A challenge is bound to that pre-session, actor and attempted login, has
+        attempt limits, and expires after five minutes by default. Continue the
+        same login with username, password, challengeId and factorResponse;
+        factorResponse and challengeId must appear together. Only after all
+        required factors succeed may the server issue a new authenticated cookie.
+        Invalidate the pre-session and rotate CSRF on final success. Never use
+        /step-up/verify to finish login MFA. Invalid credentials are uniform.
+        If context selection is required after final verification, return the
+        documented 409 and restricted cookie; no financial data is accessible.
+      security:
+        - PreLoginSession: []
+        - BrowserSession: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+        - $ref: '#/components/parameters/Origin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+            examples:
+              initial:
+                value:
+                  username: example.operator
+                  password: example-only-not-a-real-password
+              completeMfa:
+                value:
+                  username: example.operator
+                  password: example-only-not-a-real-password
+                  challengeId: '7cf5a211-0764-44d6-8663-3f69b9ed4201'
+                  factorResponse: '123456'
+      responses:
+        '200':
+          description: All required factors verified; new session cookie and active context.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+            Set-Cookie:
+              $ref: '#/components/headers/SessionCookie'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginAuthenticated'
+        '202':
+          description: Login MFA required; no authenticated cookie or business access granted.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginMfaRequired'
+              example:
+                status: MFA_REQUIRED
+                challengeId: '7cf5a211-0764-44d6-8663-3f69b9ed4201'
+                methods: [TOTP]
+                expiresAt: '2026-09-30T12:05:00Z'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          description: |
+            CHALLENGE_EXPIRED, or CONTEXT_SELECTION_REQUIRED only after final
+            credential/MFA verification. Only the latter issues a restricted
+            authenticated cookie. Fetch /csrf for the rotated token, then
+            /context-options; choose an authorized business via /context-switch.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+            Set-Cookie:
+              $ref: '#/components/headers/SessionCookie'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              example:
+                type: urn:retail:error:context-selection-required
+                status: 409
+                code: CONTEXT_SELECTION_REQUIRED
+                title: Select an authorized business
+                correlationId: '5c4cfe6a-b275-4b3a-87cb-d73fa6efb301'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /browser/context:
+    get:
+      tags: [Browser session]
+      operationId: getBrowserContext
+      summary: Read the active verified context
+      description: A locked session cannot read business data. No client tenant header is trusted.
+      responses:
+        '200':
+          $ref: '#/components/responses/ContextRead'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /browser/context-options:
+    get:
+      tags: [Browser session]
+      operationId: listBrowserContextOptions
+      summary: Discover permitted businesses and branches after full authentication
+      description: |
+        Available to a verified session even when business selection is required.
+        An anonymous pre-login cookie or outstanding MFA challenge is insufficient.
+        Return only identity-verified memberships, without financial data. Apply
+        authorization before pagination; sort by business ID. Each option contains
+        its permitted branch summaries. Selections are rechecked on context-switch.
+        Branch lists obey documented deployment response-size limits; never
+        silently truncate authorized memberships.
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Bounded authorized membership page; completeness follows shared reads.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContextOptionsPage'
+              example:
+                items:
+                  - businessId: '302ad4ca-ae82-4abd-a8f9-0d77da792101'
+                    name: Example business
+                    authorizedBranches:
+                      - id: '82f820fd-923b-4790-8a2d-1b12fb382101'
+                        name: Main branch
+                nextCursor: null
+                asOf: '2026-09-30T12:00:00Z'
+                completeness: COMPLETE
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /browser/context-switch:
+    post:
+      tags: [Browser session]
+      operationId: switchBrowserContext
+      summary: Select an authorized business and optional branch
+      description: |
+        Revalidate membership server-side, atomically clear old context and rotate
+        session/CSRF. A verified context-selection session may call this endpoint.
+        Deny while the requester has unresolved critical till operations; recovery
+        operators use an authorized recovery workspace, not a switch bypass.
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+        - $ref: '#/components/parameters/Origin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContextSwitchRequest'
+            example:
+              targetBusinessId: '302ad4ca-ae82-4abd-a8f9-0d77da792101'
+              branchId: '82f820fd-923b-4790-8a2d-1b12fb382101'
+      responses:
+        '200':
+          $ref: '#/components/responses/ContextRotated'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /browser/step-up/challenges:
+    post:
+      tags: [Browser session]
+      operationId: createBrowserStepUpChallenge
+      summary: Create a challenge bound to an exact action revision
+      description: |
+        Bind actor, session, current authorization, purpose, resource revision and
+        canonical payload digest server-side. Compare the supplied digest with
+        the server-computed action digest; never trust it as authorization.
+        Challenge creation neither approves nor executes a command. Default
+        lifetime is five minutes. Purpose/resource combinations are allowlisted.
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+        - $ref: '#/components/parameters/Origin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StepUpChallengeRequest'
+            example:
+              purpose: SALE_VOID
+              resourceType: SALE
+              resourceId: '6d88efb6-c37c-493f-96f7-75cd1d122101'
+              resourceVersion: 4
+              payloadDigest: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+      responses:
+        '201':
+          description: Bound challenge created, not approval or execution.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Challenge'
+              example:
+                challengeId: '7cf5a211-0764-44d6-8663-3f69b9ed4201'
+                methods: [TOTP]
+                expiresAt: '2026-09-30T12:05:00Z'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /browser/step-up/verify:
+    post:
+      tags: [Browser session]
+      operationId: verifyBrowserStepUp
+      summary: Verify a step-up factor and obtain a single-use proof
+      description: |
+        Validate the challenge's offered method, attempt limit, binding and expiry.
+        Return only an opaque proof, never a reusable MFA secret. The domain
+        command consumes it atomically with its transaction; a different-actor
+        approval rule still requires a separate actor. Default proof validity is
+        five minutes. If policy rotates session/CSRF, rebind the proof to the new
+        session and send Set-Cookie; fetch /csrf before the next unsafe request.
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+        - $ref: '#/components/parameters/Origin'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StepUpVerifyRequest'
+            example:
+              challengeId: '7cf5a211-0764-44d6-8663-3f69b9ed4201'
+              method: TOTP
+              factorResponse: '123456'
+      responses:
+        '200':
+          description: Single-use proof for the bound command; optional policy-driven cookie rotation.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+            Set-Cookie:
+              $ref: '#/components/headers/SessionCookie'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StepUpVerified'
+              example:
+                stepUpId: example-opaque-step-up-proof-not-a-real-secret
+                expiresAt: '2026-09-30T12:05:00Z'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /browser/rotate:
+    post:
+      tags: [Browser session]
+      operationId: rotateBrowserSession
+      summary: Atomically rotate an active session and its CSRF token
+      description: |
+        No request body. Requires an active authenticated session; does not extend
+        absolute expiry or bypass inactivity lock. A second racing rotation gets
+        409 SESSION_ROTATED; never resurrect the old session. Context contains the
+        new CSRF token. Recover uncertain domain writes by operation lookup.
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+        - $ref: '#/components/parameters/Origin'
+      responses:
+        '200':
+          $ref: '#/components/responses/ContextRotated'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /browser/logout:
+    post:
+      tags: [Browser session]
+      operationId: logoutBrowser
+      summary: Revoke this browser session and expire its cookie
+      description: |
+        No request body. Always validate CSRF and Origin. Repeated logout with
+        valid CSRF is safe; an expired authenticated session also clears its cookie.
+        If its token can no longer be validated, obtain a fresh anonymous pre-login
+        CSRF session via /csrf before retrying logout. This does not cancel committed
+        commands or reconciliation and does not revoke other devices' sessions.
+      security:
+        - BrowserSession: []
+        - PreLoginSession: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+        - $ref: '#/components/parameters/Origin'
+      responses:
+        '204':
+          description: Session revoked or already expired; no response body.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+            Set-Cookie:
+              $ref: '#/components/headers/ExpiredSessionCookie'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /operations:
+    get:
+      tags: [Operations]
+      operationId: listOperations
+      summary: Discover authorized durable operations
+      description: |
+        Own operations by default; assigned till/team recovery requires a separate
+        permission, never a caller-supplied actor override. Authorize source, branch
+        and fields before paging. Only listed filters are accepted; unsupported
+        filters/sorts return 400. Stable ordering is createdAt descending, id
+        descending. Use primary/authoritative storage, not reporting replicas.
+        A missing row, partial page, failed poll or 503 never proves provider failure
+        and must never enable a fresh command key. Polling does not renew activity.
+        Reserved create intents are discoverable by authenticated actor, type and
+        branch even if the client lost the reserved source UUID. Before resource
+        creation, authorize against the reserved ownership and live create/branch
+        permissions rather than requiring an existing source resource.
+      parameters:
+        - $ref: '#/components/parameters/BranchId'
+        - $ref: '#/components/parameters/SourceType'
+        - $ref: '#/components/parameters/SourceId'
+        - $ref: '#/components/parameters/OperationType'
+        - $ref: '#/components/parameters/OperationState'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Authorized operation page; an empty page is not proof of no external effect.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+            Retry-After:
+              $ref: '#/components/headers/RetryAfter'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OperationPage'
+              examples:
+                empty:
+                  value:
+                    items: []
+                    nextCursor: null
+                    asOf: '2026-09-30T12:00:00Z'
+                    completeness: COMPLETE
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+    post:
+      tags: [Operations]
+      operationId: registerOperation
+      summary: Durably register a source revision or allowlisted create intent before dispatch
+      description: |
+        Creates no stock reservation, financial approval, payment or posting.
+        Only registered owner operation types and source combinations are accepted.
+        Normally requires a persisted reviewed owner draft and its current revision.
+        Only allowlisted resource/draft creation may instead reserve a stable
+        client-generated source UUID with sourceVersion 0. Authorize live create
+        permission and verified branch, reject an already claimed/existing sourceId
+        for a new intent, and persist tenant/type/actor ownership in the operation.
+        Identical registration retries still follow the replay rules below.
+        The owner create command must use that reserved UUID and atomically commit
+        the resource and operation result. UUID reservation has no stock, money or
+        approval effect; financial/stock posting still requires a persisted reviewed
+        owner draft and cannot use version-zero creation to bypass that requirement.
+        Idempotency-Key identifies registration, not the future domain command.
+        Uniqueness is (tenant, operationType, registration key); canonical input
+        includes source ID/version and branch. Same key/different input returns
+        409 IDEMPOTENCY_CONFLICT. Identical retries return the original 201 response,
+        IDs and server commandKey after live reauthorization. Active source/action
+        uniqueness returns an authorized existing attempt (200) or 409
+        SOURCE_OPERATION_ACTIVE without leaking another actor's data.
+        After registration timeout discover by source/action, or retry only the
+        original registration key. Dispatch the owner command separately using
+        Operation-Id and Idempotency-Key equal to this response's commandKey.
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+        - $ref: '#/components/parameters/Origin'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterOperationRequest'
+            example:
+              operationType: SALE_POST
+              sourceType: SALE_DRAFT
+              sourceId: '6d88efb6-c37c-493f-96f7-75cd1d122101'
+              sourceVersion: 4
+              branchId: '82f820fd-923b-4790-8a2d-1b12fb382101'
+      responses:
+        '201':
+          description: Durable registration, or identical registration replay with original IDs.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+            Location:
+              $ref: '#/components/headers/OperationLocation'
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Operation'
+              examples:
+                prepared:
+                  $ref: '#/components/examples/PreparedOperation'
+        '200':
+          $ref: '#/components/responses/OperationRead'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /operations/{id}:
+    parameters:
+      - $ref: '#/components/parameters/OperationPathId'
+    get:
+      tags: [Operations]
+      operationId: getOperation
+      summary: Read an authoritative operation outcome
+      description: |
+        Recheck live source/operation authorization, including branch and field
+        permissions. Cross-scope or not-visible IDs return 404. Neither 404 nor
+        network failure is proof that a provider action failed. Result references
+        are identifiers only; the owner's result fetch reauthorizes separately.
+        For a reserved create intent with no resource yet, check reserved
+        tenant/type/actor ownership and live create/branch permissions.
+      responses:
+        '200':
+          $ref: '#/components/responses/OperationRead'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /operations/{id}/reconcile:
+    parameters:
+      - $ref: '#/components/parameters/OperationPathId'
+    post:
+      tags: [Operations]
+      operationId: reconcileOperation
+      summary: Request the owner's safe outcome reconciliation
+      description: |
+        Invoke only the registered owner's authorized reconciliation routine.
+        Never charge or post again simply to discover status. Unsupported/manual
+        actions return 409 MANUAL_RECONCILIATION_REQUIRED. A 202 acknowledges the
+        request, not financial success; inspect the operation state. Reuse the
+        same reconciliation key and body after response loss; reauthorize replays.
+        An omitted body and an empty JSON object both mean no reason.
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+        - $ref: '#/components/parameters/Origin'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReconcileOperationRequest'
+            example:
+              reason: Recovering an uncertain outcome after connection loss.
+      responses:
+        '202':
+          description: Safe reconciliation accepted; poll Location using the suggested delay.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+            Location:
+              $ref: '#/components/headers/OperationLocation'
+            ETag:
+              $ref: '#/components/headers/ETag'
+            Retry-After:
+              $ref: '#/components/headers/RetryAfter'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Operation'
+              examples:
+                reconciling:
+                  $ref: '#/components/examples/ReconcilingOperation'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /operations/{id}/cancel:
+    parameters:
+      - $ref: '#/components/parameters/OperationPathId'
+    post:
+      tags: [Operations]
+      operationId: cancelPreparedOperation
+      summary: Cancel an unclaimed PREPARED operation under lock
+      description: |
+        Requires the exact operation ETag, an idempotency key and a safe reason.
+        Atomically cancel only PREPARED when no command has claimed it. Started or
+        uncertain work returns 409 OPERATION_ALREADY_STARTED. This is not a domain
+        refund, reversal, or cancellation. An identical committed retry returns
+        its stored result after reauthorization, not a second transition or a
+        spurious stale-version failure; the original version is part of its input.
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+        - $ref: '#/components/parameters/Origin'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CancelOperationRequest'
+            example:
+              reason: Operator abandoned the reviewed draft before dispatch.
+      responses:
+        '200':
+          description: Cancelled operation, or the identical authorized cancellation replay.
+          headers:
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CancelledOperation'
+              examples:
+                cancelled:
+                  $ref: '#/components/examples/CancelledOperation'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+components:
+  securitySchemes:
+    BrowserSession:
+      type: apiKey
+      in: cookie
+      name: __Host-pos-session
+      description: |
+        Opaque random session ID, stored server-side only as a one-way digest.
+        Set only over HTTPS with Secure; HttpOnly; SameSite=Lax; Path=/ and no
+        Domain. Never accessible to JavaScript. Verify live grants and epoch on
+        every request. Default inactivity lock 15 minutes, absolute lifetime
+        12 hours, server-enforced. A verified selection-only session may access
+        csrf/context-options/context-switch/logout but not domain operations.
+    PreLoginSession:
+      type: apiKey
+      in: cookie
+      name: __Host-pos-pre-session
+      description: |
+        Anonymous CSRF session established by GET /browser/csrf; not authenticated
+        identity or business access. Five-minute lifetime, Secure; HttpOnly;
+        SameSite=Lax; Path=/; no Domain. The header token must match this cookie's
+        server-side secret. Replace/invalidate it after final login verification.
+  parameters:
+    CsrfToken:
+      name: X-CSRF-Token
+      in: header
+      required: true
+      description: |
+        Required on every browser unsafe request, including operation registration,
+        reconcile and cancel. Bind to the current authenticated or pre-login
+        session and compare in constant time. Obtain via /browser/csrf or Context;
+        rotate with identity/context. Never put in URLs, persistent storage or logs.
+      schema:
+        $ref: '#/components/schemas/OpaqueToken'
+      example: example-opaque-csrf-token-not-a-real-secret
+    Origin:
+      name: Origin
+      in: header
+      required: true
+      description: |
+        Browser-generated origin; require exact configured same-origin HTTPS
+        match. Reject absent, null, multiple or unapproved origins with 403
+        ORIGIN_INVALID. This check supplements rather than replaces CSRF.
+      schema:
+        type: string
+        format: uri
+        pattern: '^https://[^/\s?#@]+$'
+      example: https://pos.example.test
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: |
+        Opaque case-sensitive identity, 1-128 ASCII token characters; not a secret
+        or authorization. Keep the same key and exact canonical input after a
+        timeout. Scope by verified tenant and owner action (including target ID,
+        version and actor/scope metadata). Same key/different input is 409
+        IDEMPOTENCY_CONFLICT; concurrent duplicates wait boundedly or return
+        409 OPERATION_IN_PROGRESS with Retry-After. Reauthorize before replay.
+        For registration this is a client-created registration key; for later
+        domain dispatch it MUST equal the server-created Operation.commandKey.
+        Reconciliation and cancellation each use their own action key; never
+        generate a fresh payment key to resolve an uncertain outcome.
+      schema:
+        $ref: '#/components/schemas/IdempotencyKey'
+      example: registration-7cf5a211-0764-44d6-8663-3f69b9ed4201
+    OperationId:
+      name: Operation-Id
+      in: header
+      required: true
+      description: |
+        Reusable parameter for future critical domain commands, not registration.
+        Bind the durable attempt to route, operation type, source ID/revision,
+        actor scope and canonical payload. Pair with Idempotency-Key equal to its
+        commandKey. Mismatch returns 409 OPERATION_BINDING_MISMATCH before mutation.
+        A UUID or a prepared operation is neither authorization nor approval.
+        An allowlisted create command uses the reserved source UUID and version-zero
+        intent, rechecks ownership and live create/branch permission, and atomically
+        commits the resource and result. This never bypasses the persisted reviewed
+        draft required for financial/stock posting.
+      schema:
+        $ref: '#/components/schemas/Uuid'
+    StepUpId:
+      name: Step-Up-Id
+      in: header
+      required: true
+      description: |
+        Reusable parameter for future domain commands whose policy requires
+        step-up. Omit this parameter definition from commands that do not require
+        it. Bind proof to actor/session/authorization, purpose, exact resource
+        revision and payload digest. Consume once atomically with the command.
+        Expired/denied proof fails before mutation. Replaying an already committed
+        command reauthorizes its stored result rather than consuming proof twice.
+      schema:
+        $ref: '#/components/schemas/OpaqueToken'
+    IfMatch:
+      name: If-Match
+      in: header
+      required: true
+      description: Exact strong ETag from the resource; no wildcard or list. Missing 428, stale 412.
+      schema:
+        $ref: '#/components/schemas/VersionETag'
+      example: '"4"'
+    OperationPathId:
+      name: id
+      in: path
+      required: true
+      description: Durable attempt ID; not an authorization credential.
+      schema:
+        $ref: '#/components/schemas/Uuid'
+    BranchId:
+      name: branchId
+      in: query
+      description: Authorized branch selection; apply scope filtering before pagination.
+      schema:
+        $ref: '#/components/schemas/Uuid'
+    SourceType:
+      name: sourceType
+      in: query
+      description: Registered owner source type; reject unknown types.
+      schema:
+        $ref: '#/components/schemas/RegistryCode'
+      example: SALE_DRAFT
+    SourceId:
+      name: sourceId
+      in: query
+      description: Existing or reserved source UUID, subject to live source or reserved-intent authorization.
+      schema:
+        $ref: '#/components/schemas/Uuid'
+    OperationType:
+      name: operationType
+      in: query
+      description: Registered owner operation type; reject unknown types.
+      schema:
+        $ref: '#/components/schemas/RegistryCode'
+      example: SALE_POST
+    OperationState:
+      name: state
+      in: query
+      schema:
+        $ref: '#/components/schemas/OperationState'
+    Cursor:
+      name: cursor
+      in: query
+      description: |
+        Opaque signed cursor bound to tenant, authorization epoch, filters, sort,
+        last tuple and snapshot/expiry. Contains no readable personal data. Omit
+        for first page; expired or changed-filter cursor returns 400 CURSOR_INVALID.
+      schema:
+        $ref: '#/components/schemas/Cursor'
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 200
+        default: 50
+  headers:
+    NoStore:
+      description: Required on every response, including errors; never store private data in shared caches.
+      schema:
+        type: string
+        const: no-store
+      example: no-store
+    SessionCookie:
+      description: |
+        New/rotated opaque authenticated cookie, mandatory on final login and
+        context/session rotation, conditional on policy-driven step-up rotation.
+        On login's selection-required 409, issued only after all factors pass.
+        Secure, HttpOnly, SameSite=Lax, Path=/, no Domain. Invalidate the previous
+        session atomically. Any pre-login cookie deletion uses a separate
+        Set-Cookie field, never comma-fold multiple cookies. Browser code cannot
+        read this header. Server expiry remains authoritative.
+      schema:
+        type: string
+        pattern: '^__Host-pos-session=[A-Za-z0-9_-]+; Path=/; Secure; HttpOnly; SameSite=Lax$'
+      example: __Host-pos-session=example-opaque-session; Path=/; Secure; HttpOnly; SameSite=Lax
+    PreLoginCookie:
+      description: |
+        Issued for anonymous bootstrap, not required when using an existing
+        authenticated session. Five-minute anonymous CSRF lifetime; no Domain.
+      schema:
+        type: string
+        pattern: '^__Host-pos-pre-session=[A-Za-z0-9_-]+; Max-Age=300; Path=/; Secure; HttpOnly; SameSite=Lax$'
+      example: __Host-pos-pre-session=example-pre-session; Max-Age=300; Path=/; Secure; HttpOnly; SameSite=Lax
+    ExpiredSessionCookie:
+      description: Required logout cookie deletion with the same host/path/security attributes; no Domain.
+      schema:
+        type: string
+        const: '__Host-pos-session=; Max-Age=0; Path=/; Secure; HttpOnly; SameSite=Lax'
+      example: __Host-pos-session=; Max-Age=0; Path=/; Secure; HttpOnly; SameSite=Lax
+    ETag:
+      description: Strong quoted decimal operation version, matching the response body's version.
+      schema:
+        $ref: '#/components/schemas/VersionETag'
+      example: '"4"'
+    OperationLocation:
+      description: Same-origin authorized operation detail path; not an unrestricted result URL.
+      schema:
+        type: string
+        format: uri-reference
+        pattern: '^/api/v1/operations/[0-9a-fA-F-]{36}$'
+      example: /api/v1/operations/481322d6-8a35-4c63-b7d1-ae0b9a6c2101
+    RetryAfter:
+      description: |
+        Suggested delay in whole seconds, required for throttling and bounded
+        in-progress/reconciliation replies. Optional on ordinary reads. Delay or
+        lease expiry is never evidence of payment failure or permission to repost.
+      schema:
+        type: integer
+        minimum: 1
+      example: 5
+  schemas:
+    Uuid:
+      type: string
+      format: uuid
+      examples: ['481322d6-8a35-4c63-b7d1-ae0b9a6c2101']
+    UtcTimestamp:
+      type: string
+      format: date-time
+      pattern: 'Z$'
+      description: UTC ISO-8601 instant, with a Z suffix.
+      examples: ['2026-09-30T12:00:00Z']
+    Version:
+      type: integer
+      format: int64
+      minimum: 0
+      description: Nonnegative persisted revision; an integer, never a timestamp or decimal string.
+      examples: [4]
+    VersionETag:
+      type: string
+      pattern: '^"(0|[1-9][0-9]*)"$'
+      examples: ['"4"']
+    OpaqueToken:
+      type: string
+      minLength: 1
+      maxLength: 4096
+      pattern: '^[A-Za-z0-9_-]+$'
+      description: Opaque URL-safe random token. Do not interpret, log or persist in browser storage.
+    IdempotencyKey:
+      type: string
+      minLength: 1
+      maxLength: 128
+      pattern: '^[A-Za-z0-9._:-]+$'
+      description: Case-sensitive stable request identity; commandKey uses this same wire type.
+    RegistryCode:
+      type: string
+      minLength: 1
+      maxLength: 128
+      pattern: '^[A-Za-z][A-Za-z0-9._:-]*$'
+      description: |
+        Exact code from the relevant server-owned allowlist. Domain operation,
+        resource, capability, module and identity-policy registries are not a
+        closed shared-core enum; reject unknown request codes. Examples are
+        illustrative registry entries, not claims of implemented domain routes.
+      examples: [accounting.expense-approve, SALE_POST]
+    Cursor:
+      type: string
+      minLength: 1
+      maxLength: 4096
+    Reason:
+      type: string
+      minLength: 1
+      maxLength: 1000
+      pattern: '\S'
+      description: Safe operator justification; no credentials, OTPs or protected payment/customer data.
+    CurrentAccess:
+      type: object
+      additionalProperties: false
+      required: [userId, displayName, authorizedBranches, permissions, fieldCapabilities, authorizationEpoch]
+      properties:
+        userId:
+          $ref: '#/components/schemas/Uuid'
+        displayName:
+          type: string
+        authorizedBranches:
+          type: array
+          items:
+            $ref: '#/components/schemas/BranchOption'
+        permissions:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/RegistryCode'
+        fieldCapabilities:
+          type: array
+          description: Empty in the initial implementation; no field authority is implied.
+          items:
+            type: object
+            additionalProperties: false
+            required: [fieldId, read, write]
+            properties:
+              fieldId:
+                type: string
+              read:
+                type: boolean
+              write:
+                type: boolean
+        authorizationEpoch:
+          $ref: '#/components/schemas/Version'
+    CsrfTokenResponse:
+      type: object
+      additionalProperties: false
+      required: [csrfToken, expiresAt]
+      properties:
+        csrfToken:
+          $ref: '#/components/schemas/OpaqueToken'
+        expiresAt:
+          $ref: '#/components/schemas/UtcTimestamp'
+    LoginRequest:
+      description: Initial credentials or continuation of the same login MFA challenge; never factor-only login.
+      oneOf:
+        - $ref: '#/components/schemas/LoginCredentials'
+        - $ref: '#/components/schemas/LoginMfaContinuation'
+    LoginCredentials:
+      type: object
+      additionalProperties: false
+      required: [username, password]
+      properties:
+        username:
+          type: string
+          minLength: 1
+          maxLength: 254
+        password:
+          type: string
+          minLength: 1
+          maxLength: 4096
+          writeOnly: true
+    LoginMfaContinuation:
+      type: object
+      additionalProperties: false
+      required: [username, password, challengeId, factorResponse]
+      properties:
+        username:
+          type: string
+          minLength: 1
+          maxLength: 254
+        password:
+          type: string
+          minLength: 1
+          maxLength: 4096
+          writeOnly: true
+        challengeId:
+          $ref: '#/components/schemas/Uuid'
+        factorResponse:
+          $ref: '#/components/schemas/FactorResponse'
+    FactorResponse:
+      type: string
+      minLength: 1
+      maxLength: 16384
+      writeOnly: true
+      description: |
+        Opaque factor response encoded by the selected identity-provider method.
+        Never echo in errors, audit events, analytics or logs; not a reusable secret.
+    FactorMethod:
+      allOf:
+        - $ref: '#/components/schemas/RegistryCode'
+      description: Identity-provider method offered by this specific challenge; other methods are rejected.
+      examples: [TOTP]
+    AuthenticationLevel:
+      allOf:
+        - $ref: '#/components/schemas/RegistryCode'
+      description: |
+        Verified authentication assurance code from the existing identity policy,
+        not a client-asserted permission or a substitute for action-bound step-up.
+        The parent contract does not prescribe a closed identity-provider enum.
+      examples: [MFA]
+    LoginAuthenticated:
+      type: object
+      additionalProperties: false
+      required: [status, context]
+      properties:
+        status:
+          type: string
+          const: AUTHENTICATED
+        context:
+          $ref: '#/components/schemas/Context'
+    LoginMfaRequired:
+      type: object
+      additionalProperties: false
+      required: [status, challengeId, methods, expiresAt]
+      properties:
+        status:
+          type: string
+          const: MFA_REQUIRED
+        challengeId:
+          $ref: '#/components/schemas/Uuid'
+        methods:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/FactorMethod'
+        expiresAt:
+          $ref: '#/components/schemas/UtcTimestamp'
+    BranchOption:
+      type: object
+      additionalProperties: false
+      required: [id, name]
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+    BusinessOption:
+      type: object
+      additionalProperties: false
+      required: [businessId, name, authorizedBranches]
+      properties:
+        businessId:
+          $ref: '#/components/schemas/Uuid'
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        authorizedBranches:
+          type: array
+          items:
+            $ref: '#/components/schemas/BranchOption'
+    Context:
+      type: object
+      additionalProperties: false
+      required:
+        - userId
+        - businessId
+        - displayName
+        - authorizedBranches
+        - capabilities
+        - authorizationEpoch
+        - enabledModules
+        - locale
+        - timezone
+        - serverTime
+        - idleExpiresAt
+        - absoluteExpiresAt
+        - authenticationLevel
+        - csrfToken
+      properties:
+        userId:
+          $ref: '#/components/schemas/Uuid'
+        businessId:
+          $ref: '#/components/schemas/Uuid'
+        displayName:
+          type: string
+          minLength: 1
+          maxLength: 200
+        authorizedBranches:
+          type: array
+          items:
+            $ref: '#/components/schemas/BranchOption'
+        activeBranchId:
+          $ref: '#/components/schemas/Uuid'
+          description: Omitted when no branch is active; if present must be an authorizedBranches member.
+        capabilities:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/RegistryCode'
+        authorizationEpoch:
+          $ref: '#/components/schemas/Version'
+          description: Increment on grants/policy changes; invalidate cached authorization across tabs.
+        enabledModules:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/RegistryCode'
+        locale:
+          type: string
+          minLength: 2
+          maxLength: 64
+          description: Supported BCP 47 locale tag.
+          examples: [en-PK]
+        timezone:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: IANA timezone identifier, not a workstation-derived offset.
+          examples: [Asia/Karachi]
+        serverTime:
+          $ref: '#/components/schemas/UtcTimestamp'
+        idleExpiresAt:
+          $ref: '#/components/schemas/UtcTimestamp'
+        absoluteExpiresAt:
+          $ref: '#/components/schemas/UtcTimestamp'
+        authenticationLevel:
+          $ref: '#/components/schemas/AuthenticationLevel'
+        csrfToken:
+          $ref: '#/components/schemas/OpaqueToken'
+      examples:
+        - userId: '707f9110-1c0a-4c18-8570-348bcfa12101'
+          businessId: '302ad4ca-ae82-4abd-a8f9-0d77da792101'
+          displayName: Example operator
+          authorizedBranches:
+            - id: '82f820fd-923b-4790-8a2d-1b12fb382101'
+              name: Main branch
+          activeBranchId: '82f820fd-923b-4790-8a2d-1b12fb382101'
+          capabilities: [SALE_READ]
+          authorizationEpoch: 7
+          enabledModules: [POS]
+          locale: en-PK
+          timezone: Asia/Karachi
+          serverTime: '2026-09-30T12:00:00Z'
+          idleExpiresAt: '2026-09-30T12:15:00Z'
+          absoluteExpiresAt: '2026-10-01T00:00:00Z'
+          authenticationLevel: MFA
+          csrfToken: example-opaque-csrf-token-not-a-real-secret
+    ContextSwitchRequest:
+      type: object
+      additionalProperties: false
+      required: [targetBusinessId]
+      properties:
+        targetBusinessId:
+          $ref: '#/components/schemas/Uuid'
+        branchId:
+          $ref: '#/components/schemas/Uuid'
+    StepUpChallengeRequest:
+      type: object
+      additionalProperties: false
+      required: [purpose, resourceType, resourceId, resourceVersion, payloadDigest]
+      properties:
+        purpose:
+          $ref: '#/components/schemas/RegistryCode'
+        resourceType:
+          $ref: '#/components/schemas/RegistryCode'
+        resourceId:
+          $ref: '#/components/schemas/Uuid'
+        resourceVersion:
+          $ref: '#/components/schemas/Version'
+        payloadDigest:
+          type: string
+          pattern: '^[0-9a-f]{64}$'
+          description: Lowercase SHA-256 of the owner's canonical reviewed payload; server recomputes and verifies.
+    Challenge:
+      type: object
+      additionalProperties: false
+      required: [challengeId, methods, expiresAt]
+      properties:
+        challengeId:
+          $ref: '#/components/schemas/Uuid'
+        methods:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/FactorMethod'
+        expiresAt:
+          $ref: '#/components/schemas/UtcTimestamp'
+    StepUpVerifyRequest:
+      type: object
+      additionalProperties: false
+      required: [challengeId, method, factorResponse]
+      properties:
+        challengeId:
+          $ref: '#/components/schemas/Uuid'
+        method:
+          $ref: '#/components/schemas/FactorMethod'
+        factorResponse:
+          $ref: '#/components/schemas/FactorResponse'
+    StepUpVerified:
+      type: object
+      additionalProperties: false
+      required: [stepUpId, expiresAt]
+      properties:
+        stepUpId:
+          $ref: '#/components/schemas/OpaqueToken'
+        expiresAt:
+          $ref: '#/components/schemas/UtcTimestamp'
+    Completeness:
+      type: string
+      enum: [COMPLETE, LAGGING, PARTIAL]
+      description: |
+        Read freshness/completeness, not business success. COMPLETE concerns the
+        authorized query/snapshot only. Recovery uses authoritative storage; do
+        not substitute a stale projection or infer failure from missing evidence.
+    PageMetadata:
+      type: object
+      description: Reusable Page metadata; concrete page schemas close properties after composition.
+      required: [nextCursor, asOf, completeness]
+      properties:
+        nextCursor:
+          type: [string, 'null']
+          minLength: 1
+          maxLength: 4096
+          description: Opaque next-page cursor, or null when the snapshot has no further page.
+        asOf:
+          $ref: '#/components/schemas/UtcTimestamp'
+        sourceWatermark:
+          type: string
+          minLength: 1
+          maxLength: 256
+          description: Optional safe source checkpoint; no readable personal data.
+        completeness:
+          $ref: '#/components/schemas/Completeness'
+    ContextOptionsPage:
+      allOf:
+        - $ref: '#/components/schemas/PageMetadata'
+        - type: object
+          required: [items]
+          properties:
+            items:
+              type: array
+              maxItems: 200
+              items:
+                $ref: '#/components/schemas/BusinessOption'
+      unevaluatedProperties: false
+    OperationState:
+      type: string
+      enum: [PREPARED, RUNNING, SUCCEEDED, FAILED, RECONCILING, CANCELLED]
+      description: |
+        PREPARED -> RUNNING -> SUCCEEDED | FAILED | RECONCILING;
+        RECONCILING -> SUCCEEDED | FAILED; PREPARED -> CANCELLED.
+        Local atomic posting may externally appear to move directly from PREPARED
+        to SUCCEEDED. FAILED requires proof of no successful effect requiring
+        reconciliation, never just timeout. Terminal outcomes are immutable;
+        refund/reversal is a new source-linked operation. Unresolved provider or
+        partial posting outcomes remain RECONCILING until owner resolution.
+    OperationAction:
+      type: string
+      enum: [RECONCILE, CANCEL]
+      description: |
+        Server-computed actions on this shared operation resource, not grants.
+        Owner command/result actions belong to owner APIs. Recheck state,
+        authorization and invariants when executing; CANCEL is for PREPARED only.
+    RegisterOperationRequest:
+      type: object
+      additionalProperties: false
+      required: [operationType, sourceType, sourceId, sourceVersion]
+      description: |
+        Existing reviewed source revision, or an allowlisted resource/draft create
+        intent only. Create intents require a stable client-generated source UUID
+        and sourceVersion 0; the server validates the registered operation/source
+        combination, create/branch permission, unclaimed/nonexistent source ID and
+        reserves tenant/type/actor ownership. Zero alone never authorizes creation
+        or financial/stock posting; posting requires a persisted reviewed draft.
+      properties:
+        operationType:
+          $ref: '#/components/schemas/RegistryCode'
+        sourceType:
+          $ref: '#/components/schemas/RegistryCode'
+        sourceId:
+          $ref: '#/components/schemas/Uuid'
+          description: Existing source UUID, or stable client-generated UUID reserved only for allowlisted creation.
+        sourceVersion:
+          $ref: '#/components/schemas/Version'
+          description: Current persisted source revision; must be 0 for a reserved create intent, never a posting bypass.
+        branchId:
+          $ref: '#/components/schemas/Uuid'
+    ReconcileOperationRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        reason:
+          $ref: '#/components/schemas/Reason'
+    CancelOperationRequest:
+      type: object
+      additionalProperties: false
+      required: [reason]
+      properties:
+        reason:
+          $ref: '#/components/schemas/Reason'
+    OperationResult:
+      type: object
+      additionalProperties: false
+      required: [resourceType, resourceId, resourceVersion]
+      description: Safe owner result reference; no arbitrary URL or raw domain payload. Fetch reauthorizes separately.
+      properties:
+        resourceType:
+          $ref: '#/components/schemas/RegistryCode'
+        resourceId:
+          $ref: '#/components/schemas/Uuid'
+        resourceVersion:
+          $ref: '#/components/schemas/Version'
+    Operation:
+      type: object
+      additionalProperties: false
+      description: |
+        Durable source-bound attempt. For allowlisted resource/draft creation,
+        sourceId is the reserved stable client UUID and sourceVersion is 0, even
+        before the resource exists. The owner creates that same UUID and commits
+        the resource plus result atomically; result.resourceVersion describes the
+        resulting resource revision, not a rewrite of the registered source binding.
+      required:
+        - id
+        - operationType
+        - sourceType
+        - sourceId
+        - sourceVersion
+        - state
+        - commandKey
+        - createdAt
+        - updatedAt
+        - version
+        - allowedActions
+      properties:
+        id:
+          $ref: '#/components/schemas/Uuid'
+        operationType:
+          $ref: '#/components/schemas/RegistryCode'
+        sourceType:
+          $ref: '#/components/schemas/RegistryCode'
+        sourceId:
+          $ref: '#/components/schemas/Uuid'
+        sourceVersion:
+          $ref: '#/components/schemas/Version'
+        branchId:
+          $ref: '#/components/schemas/Uuid'
+        state:
+          $ref: '#/components/schemas/OperationState'
+        commandKey:
+          $ref: '#/components/schemas/IdempotencyKey'
+          description: Server-created domain-command identity; send unchanged as Idempotency-Key with Operation-Id.
+          readOnly: true
+        createdAt:
+          $ref: '#/components/schemas/UtcTimestamp'
+        updatedAt:
+          $ref: '#/components/schemas/UtcTimestamp'
+        version:
+          $ref: '#/components/schemas/Version'
+        result:
+          $ref: '#/components/schemas/OperationResult'
+        safeErrorCode:
+          $ref: '#/components/schemas/RegistryCode'
+          description: Sanitized owner error code, never provider credentials, payload hash or private evidence.
+        nextCheckAt:
+          $ref: '#/components/schemas/UtcTimestamp'
+        allowedActions:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/OperationAction'
+    CancelledOperation:
+      allOf:
+        - $ref: '#/components/schemas/Operation'
+        - type: object
+          properties:
+            state:
+              type: string
+              const: CANCELLED
+            allowedActions:
+              type: array
+              maxItems: 0
+              items:
+                $ref: '#/components/schemas/OperationAction'
+    OperationPage:
+      allOf:
+        - $ref: '#/components/schemas/PageMetadata'
+        - type: object
+          required: [items]
+          properties:
+            items:
+              type: array
+              maxItems: 200
+              items:
+                $ref: '#/components/schemas/Operation'
+      unevaluatedProperties: false
+    SharedErrorCode:
+      type: string
+      description: |
+        Shared-core error registry; owner-domain errors are defined separately.
+        INVALID_REQUEST/CURSOR_INVALID -> 400; INVALID_CREDENTIALS/SESSION_EXPIRED/
+        SESSION_LOCKED -> 401; CSRF_INVALID/ORIGIN_INVALID/FORBIDDEN/STEP_UP_REQUIRED/
+        FACTOR_INVALID -> 403; NOT_FOUND -> 404; conflict codes -> 409;
+        VERSION_CONFLICT -> 412; UNSUPPORTED_MEDIA_TYPE -> 415;
+        VALIDATION_FAILED -> 422; PRECONDITION_REQUIRED -> 428;
+        AUTH_RATE_LIMITED/RATE_LIMITED -> 429; DEPENDENCY_UNAVAILABLE -> 503.
+      enum:
+        - INVALID_REQUEST
+        - CURSOR_INVALID
+        - INVALID_CREDENTIALS
+        - SESSION_EXPIRED
+        - SESSION_LOCKED
+        - CSRF_INVALID
+        - ORIGIN_INVALID
+        - FORBIDDEN
+        - STEP_UP_REQUIRED
+        - FACTOR_INVALID
+        - NOT_FOUND
+        - CHALLENGE_EXPIRED
+        - CONTEXT_SELECTION_REQUIRED
+        - SESSION_ROTATED
+        - UNRESOLVED_CRITICAL_OPERATIONS
+        - IDEMPOTENCY_CONFLICT
+        - SOURCE_OPERATION_ACTIVE
+        - OPERATION_BINDING_MISMATCH
+        - OPERATION_IN_PROGRESS
+        - MANUAL_RECONCILIATION_REQUIRED
+        - OPERATION_ALREADY_STARTED
+        - VERSION_CONFLICT
+        - UNSUPPORTED_MEDIA_TYPE
+        - VALIDATION_FAILED
+        - PRECONDITION_REQUIRED
+        - AUTH_RATE_LIMITED
+        - RATE_LIMITED
+        - DEPENDENCY_UNAVAILABLE
+    FieldError:
+      type: object
+      additionalProperties: false
+      required: [field, code]
+      properties:
+        field:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: Safe field path only, never the rejected value or sensitive identity data.
+        code:
+          $ref: '#/components/schemas/RegistryCode'
+    Problem:
+      type: object
+      additionalProperties: false
+      required: [type, status, code, title, correlationId]
+      description: |
+        Safe architecture problem envelope, not the abbreviated feature-local
+        code/message/details shape. No credentials, OTPs, cookie values, payload
+        bodies or provider details. Credential failures omit fieldErrors and use
+        a uniform title/detail to avoid account enumeration. Shared routes have
+        no arbitrary details extension; future domain extensions need typed schemas.
+      properties:
+        type:
+          type: string
+          format: uri
+          description: Stable problem type URI, normally urn:retail:error:<safe-code>.
+        status:
+          type: integer
+          enum: [400, 401, 403, 404, 409, 412, 415, 422, 428, 429, 503]
+          description: Must equal the HTTP response status.
+        code:
+          $ref: '#/components/schemas/SharedErrorCode'
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        detail:
+          type: string
+          maxLength: 1000
+          description: Optional sanitized explanation, never raw exception/provider text.
+        correlationId:
+          $ref: '#/components/schemas/Uuid'
+        fieldErrors:
+          type: array
+          maxItems: 100
+          items:
+            $ref: '#/components/schemas/FieldError'
+  responses:
+    ContextRead:
+      description: Current verified Context; no identity-provider tokens or session cookie value in JSON.
+      headers:
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Context'
+    ContextRotated:
+      description: Verified Context with rotated csrfToken; Set-Cookie replaces the old session atomically.
+      headers:
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+        Set-Cookie:
+          $ref: '#/components/headers/SessionCookie'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Context'
+    OperationRead:
+      description: Authorized operation from authoritative storage, with strong version ETag.
+      headers:
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+        ETag:
+          $ref: '#/components/headers/ETag'
+        Retry-After:
+          $ref: '#/components/headers/RetryAfter'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Operation'
+          examples:
+            prepared:
+              $ref: '#/components/examples/PreparedOperation'
+            reconciling:
+              $ref: '#/components/examples/ReconcilingOperation'
+            succeeded:
+              $ref: '#/components/examples/SucceededOperation'
+    BadRequest:
+      description: Malformed transport, unsupported filter/sort, or CURSOR_INVALID; restart an invalid cursor from page one.
+      headers:
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: urn:retail:error:cursor-invalid
+            status: 400
+            code: CURSOR_INVALID
+            title: Cursor expired or no longer matches this query
+            correlationId: '5c4cfe6a-b275-4b3a-87cb-d73fa6efb301'
+    Unauthenticated:
+      description: INVALID_CREDENTIALS on login, or SESSION_EXPIRED/SESSION_LOCKED; reauthenticate before business reads.
+      headers:
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: urn:retail:error:session-expired
+            status: 401
+            code: SESSION_EXPIRED
+            title: Sign in again
+            correlationId: '5c4cfe6a-b275-4b3a-87cb-d73fa6efb301'
+    Forbidden:
+      description: CSRF_INVALID, ORIGIN_INVALID, FORBIDDEN, STEP_UP_REQUIRED or FACTOR_INVALID; no command mutation.
+      headers:
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: urn:retail:error:csrf-invalid
+            status: 403
+            code: CSRF_INVALID
+            title: Request verification failed
+            correlationId: '5c4cfe6a-b275-4b3a-87cb-d73fa6efb301'
+    NotFound:
+      description: NOT_FOUND for nonexistent, cross-scope or not-visible resources; not proof of provider failure.
+      headers:
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: urn:retail:error:not-found
+            status: 404
+            code: NOT_FOUND
+            title: Resource not found
+            correlationId: '5c4cfe6a-b275-4b3a-87cb-d73fa6efb301'
+    Conflict:
+      description: |
+        State/identity conflict: CHALLENGE_EXPIRED, CONTEXT_SELECTION_REQUIRED,
+        SESSION_ROTATED, UNRESOLVED_CRITICAL_OPERATIONS, IDEMPOTENCY_CONFLICT,
+        SOURCE_OPERATION_ACTIVE, OPERATION_BINDING_MISMATCH, OPERATION_IN_PROGRESS,
+        MANUAL_RECONCILIATION_REQUIRED or OPERATION_ALREADY_STARTED as applicable.
+        In-progress replies include Retry-After. Never infer that a new money key
+        is safe from a conflict; discover/reconcile the existing operation.
+      headers:
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+        Retry-After:
+          $ref: '#/components/headers/RetryAfter'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: urn:retail:error:idempotency-conflict
+            status: 409
+            code: IDEMPOTENCY_CONFLICT
+            title: This request key is already bound to different input
+            correlationId: '5c4cfe6a-b275-4b3a-87cb-d73fa6efb301'
+    PreconditionFailed:
+      description: VERSION_CONFLICT; refresh authoritative resource and review before changing input.
+      headers:
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: urn:retail:error:version-conflict
+            status: 412
+            code: VERSION_CONFLICT
+            title: Resource version changed
+            correlationId: '5c4cfe6a-b275-4b3a-87cb-d73fa6efb301'
+    UnsupportedMediaType:
+      description: UNSUPPORTED_MEDIA_TYPE; unsafe payloads accept application/json only, never form data.
+      headers:
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: urn:retail:error:unsupported-media-type
+            status: 415
+            code: UNSUPPORTED_MEDIA_TYPE
+            title: JSON content required
+            correlationId: '5c4cfe6a-b275-4b3a-87cb-d73fa6efb301'
+    ValidationFailed:
+      description: VALIDATION_FAILED; invalid field combinations or unregistered owner types. No credential field details.
+      headers:
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: urn:retail:error:validation-failed
+            status: 422
+            code: VALIDATION_FAILED
+            title: Request validation failed
+            correlationId: '5c4cfe6a-b275-4b3a-87cb-d73fa6efb301'
+            fieldErrors:
+              - field: sourceVersion
+                code: INVALID_VERSION
+    PreconditionRequired:
+      description: PRECONDITION_REQUIRED; missing If-Match on a versioned state change.
+      headers:
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: urn:retail:error:precondition-required
+            status: 428
+            code: PRECONDITION_REQUIRED
+            title: An expected resource version is required
+            correlationId: '5c4cfe6a-b275-4b3a-87cb-d73fa6efb301'
+    RateLimited:
+      description: AUTH_RATE_LIMITED for authentication/verification or RATE_LIMITED for other traffic; obey Retry-After.
+      headers:
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+        Retry-After:
+          $ref: '#/components/headers/RetryAfter'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: urn:retail:error:auth-rate-limited
+            status: 429
+            code: AUTH_RATE_LIMITED
+            title: Too many attempts
+            correlationId: '5c4cfe6a-b275-4b3a-87cb-d73fa6efb301'
+    Unavailable:
+      description: |
+        DEPENDENCY_UNAVAILABLE; no fabricated success or empty financial totals.
+        A 503 or transport timeout is not proof of failure; preserve operation and
+        command identities and recover authoritatively instead of blind reposting.
+      headers:
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+        Retry-After:
+          $ref: '#/components/headers/RetryAfter'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: urn:retail:error:dependency-unavailable
+            status: 503
+            code: DEPENDENCY_UNAVAILABLE
+            title: Authoritative service temporarily unavailable
+            correlationId: '5c4cfe6a-b275-4b3a-87cb-d73fa6efb301'
+  examples:
+    PreparedOperation:
+      summary: Durable registration ready for the owner's separately authorized command.
+      value:
+        id: '481322d6-8a35-4c63-b7d1-ae0b9a6c2101'
+        operationType: SALE_POST
+        sourceType: SALE_DRAFT
+        sourceId: '6d88efb6-c37c-493f-96f7-75cd1d122101'
+        sourceVersion: 4
+        branchId: '82f820fd-923b-4790-8a2d-1b12fb382101'
+        state: PREPARED
+        commandKey: command-481322d6-8a35-4c63-b7d1-ae0b9a6c2101
+        createdAt: '2026-09-30T12:00:00Z'
+        updatedAt: '2026-09-30T12:00:00Z'
+        version: 0
+        allowedActions: [CANCEL]
+    ReconcilingOperation:
+      summary: Uncertain provider outcome; never create a fresh payment key.
+      value:
+        id: '481322d6-8a35-4c63-b7d1-ae0b9a6c2101'
+        operationType: SALE_POST
+        sourceType: SALE_DRAFT
+        sourceId: '6d88efb6-c37c-493f-96f7-75cd1d122101'
+        sourceVersion: 4
+        branchId: '82f820fd-923b-4790-8a2d-1b12fb382101'
+        state: RECONCILING
+        commandKey: command-481322d6-8a35-4c63-b7d1-ae0b9a6c2101
+        createdAt: '2026-09-30T12:00:00Z'
+        updatedAt: '2026-09-30T12:00:10Z'
+        version: 2
+        nextCheckAt: '2026-09-30T12:00:15Z'
+        allowedActions: [RECONCILE]
+    SucceededOperation:
+      summary: Owner-confirmed terminal success; result fetch requires separate live authorization.
+      value:
+        id: '481322d6-8a35-4c63-b7d1-ae0b9a6c2101'
+        operationType: SALE_POST
+        sourceType: SALE_DRAFT
+        sourceId: '6d88efb6-c37c-493f-96f7-75cd1d122101'
+        sourceVersion: 4
+        branchId: '82f820fd-923b-4790-8a2d-1b12fb382101'
+        state: SUCCEEDED
+        commandKey: command-481322d6-8a35-4c63-b7d1-ae0b9a6c2101
+        createdAt: '2026-09-30T12:00:00Z'
+        updatedAt: '2026-09-30T12:00:20Z'
+        version: 3
+        result:
+          resourceType: SALE
+          resourceId: '4b5f7568-076e-42d0-a92a-6ce9dd142101'
+          resourceVersion: 1
+        allowedActions: []
+    CancelledOperation:
+      summary: Prepared attempt cancelled before any command claimed it.
+      value:
+        id: '481322d6-8a35-4c63-b7d1-ae0b9a6c2101'
+        operationType: SALE_POST
+        sourceType: SALE_DRAFT
+        sourceId: '6d88efb6-c37c-493f-96f7-75cd1d122101'
+        sourceVersion: 4
+        branchId: '82f820fd-923b-4790-8a2d-1b12fb382101'
+        state: CANCELLED
+        commandKey: command-481322d6-8a35-4c63-b7d1-ae0b9a6c2101
+        createdAt: '2026-09-30T12:00:00Z'
+        updatedAt: '2026-09-30T12:00:05Z'
+        version: 1
+        allowedActions: []

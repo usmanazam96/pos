@@ -1,0 +1,27 @@
+# Hardware integration
+
+## Scope and boundaries
+Provide a device-adapter layer for Pakistan retail checkout: receipt printers, barcode scanners, cash drawers and, where deployed, weighing scales and customer displays. Support USB, Bluetooth and network connections only through explicitly configured adapters; no checkout logic should depend on a vendor SDK. Payment terminals are out of scope unless a separately approved payment integration supplies an adapter. Device failure must not change inventory or payment state.
+
+## Workflows
+1. An authorized operator registers a device against a store and till, chooses its model/transport, and tests connectivity and a sample print or scan. Persist the result and last-seen time.
+2. At checkout, scan input resolves an active barcode in the current catalog; ambiguous or unknown codes require operator selection or rejection, never an arbitrary item. Scales return a measured quantity with unit and timestamp; reject stale, negative or unsupported units.
+3. After a sale is durably committed, queue a receipt job keyed by sale ID and receipt version. Record acknowledgement with its evidence level (bridge, spooler or device); it is not guaranteed physical output. Timeout requires outcome review before retry/reprint without charging again. Cash drawer opens only on an approved event and each attempt is audited.
+4. On disconnect or restart, show device health, allow permitted fallback to manual item lookup or digital receipt, and replay only safely undispatched jobs. Possibly printed jobs remain uncertain until reviewed; never automatically reprint on reconnect.
+
+## Printer families and paper sizes
+- Support configurable profiles for thermal 58/80 mm receipts, office A4/A5/Letter/Legal invoices, dot-matrix/custom continuous forms and label rolls/sheets. Custom sizes require validated driver/device capabilities; compatibility is recorded per model, transport, driver, media and language, not promised for all hardware.
+- Configure printable area, margins, orientation, DPI, template, English/Urdu rendering and branch/till/document defaults. Preview and calibration must preserve amounts, mandatory disclosures, long names and scannable barcodes; narrow paper must reflow rather than silently clip required content.
+- Browser/PDF printing is an operator-controlled fallback; direct/silent printing uses the paired restricted bridge. Print status never changes the sale/payment result. Follow the detailed [printer-profile and rendering design](../../design/features/hardware-integration/printing.md), including versioned profiles, copy tracking and acceptance matrix.
+
+## Data and business rules
+[Counter reads](../../design/contracts/counter-reads.md#hardware-integration) and [concrete printing schemas](../../design/features/hardware-integration/printing.md#concrete-http-contracts) document device/probe/command/job list/detail/history, profile/binding reads and versioned preview/test/activation. These are documented contracts, not implemented APIs or certified hardware. [Operation recovery](../../design/contracts/operation-recovery.md) preserves durable intent/idempotency and scopes outcome discovery; unknown physical execution never triggers a blind new key.
+
+Sale may commit before a print job exists. Authorized source type/ID/revision/copy lookup distinguishes `pending`, `notRequested` and `jobs`; never require `jobId` in the sale transaction. Reprints of uncertain originals require `acknowledgeUncertainDelivery` and reviewed job version; artifacts remain source-permission protected. Scale validation binds quantity/unit/gross/tare/stability/device time and expiry to draft line/revision, and server acceptance consumes proof once; manual weight has no fake device proof.
+
+[Merchant onboarding](../merchant-onboarding/README.md) coordinates commissioning and safe fallback; [payment settlement](../payment-settlement/README.md) is independent of print/drawer acknowledgments. Device readiness cannot assert that a payment cleared.
+
+Store device ID, tenant/store/till binding, capability, model, transport settings (secrets referenced, not displayed), status, last check, driver version and job state. Store print-job ID, sale ID, receipt version, attempt count, acknowledgement and error code. Barcodes are normalized according to configured symbology, retaining the original scanned value for troubleshooting; quantities use decimal arithmetic with product-specific precision. Receipt totals and tax lines come from the committed sale, not from the device. Use bounded retries and an explicit uncertain-delivery state if acknowledgement is lost; reprints identify themselves as copies.
+
+## Edge cases, permissions and acceptance
+Reject cross-store device use and duplicate active till assignments unless configured for shared use. Handle paper-out, cutter failure, partial prints, corrupted scans, Bluetooth pairing loss, scale drift and driver crashes without silently losing a receipt. Only store admins configure devices; cashiers can use assigned devices and request reprints; supervisors authorize exceptional drawer opens. Mask addresses or credentials where sensitive. Acceptance: a test device can be configured and checked; duplicate print acknowledgements do not create duplicate sales; restart/retry preserves print-job identity; unauthorized configuration and drawer opens are denied and logged; offline/disconnected operation presents an actionable status.

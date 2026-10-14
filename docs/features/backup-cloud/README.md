@@ -1,0 +1,25 @@
+# Cloud backup and recovery
+
+## Scope and boundaries
+Back up ERP operational data and required attachments to a configured remote storage provider. Backup is not live replication and must not be treated as proof of successful recovery. Provider choice, retention and recovery targets (RPO/RTO) are deployment settings approved by the business; avoid promising a fixed target before testing. Checkout availability must not rely on cloud storage.
+
+Production rollout gate: Phase 1 must include encrypted scheduled backups in a separate failure domain, failure alerts, controlled key access and a successful isolated restore with reconciliation of stock/lots, invoices, party balances, attachments and audit records. Managed cloud administration and multi-device convenience may ship in Phase 2; they do not defer basic recovery. Persist supplier assignments, offers, lot/receipt provenance and reservations consistently with their source transactions. Record measured recovery time/data loss against agreed targets before pilot approval.
+
+## Workflows
+1. A privileged admin selects scope, schedule, retention and encrypted storage destination, then runs a connection and restore-readiness check.
+2. Create a consistent database snapshot plus an attachment manifest at a defined transaction boundary. Upload encrypted chunks with checksums and a backup ID; publish a completed manifest only after all required objects are verified.
+3. Monitor missed runs, capacity, upload errors and backup age. Retry resumable uploads without treating partial uploads as valid backups; alert operators when the agreed RPO is at risk.
+4. Restore into an isolated environment first, verify integrity and tenant/store coverage, then execute an authorized production recovery with recorded approvals, cutoff time and post-restore reconciliation.
+
+## Data and business rules
+Manifest: backup ID, tenant/scope, source schema and app versions, snapshot timestamp and timezone, object inventory, checksums, encryption key reference, completion state and retention expiry. Encrypt in transit and at rest; keep keys outside backup objects and restrict access to the key service. Retention deletes only complete, expired backups after checking legal holds and dependency on incremental chains. Include a strategy for database, uploaded files and configuration needed to reconstruct the instance; exclude plaintext secrets. Document provider and restore compatibility before rollout.
+
+## Edge cases, permissions and acceptance
+Handle interrupted snapshots, partial uploads, rotated/unavailable keys, corrupt objects, quota exhaustion, provider outage, schema mismatch and restore onto an existing instance. Failed jobs remain visible and do not overwrite the last valid backup. Backup admins configure policies; operators can inspect status; restoration and deletion require elevated privileges and audited approval. Acceptance: scheduled backup yields a verifiable manifest; tampered or incomplete archives fail validation; an isolated restore reproduces sampled sale, inventory and attachment records; retention honors holds; a restore drill records actual RPO/RTO and unresolved gaps.
+
+## Accepted review closure requirements
+- Provide reloadable policy/current readiness, readiness-check/drill discovery, hold list/detail and cutover/deletion request list/detail using [platform read DTOs](../../design/contracts/platform-reads.md#backup-policies-readiness-and-recovery-requests). Return exact policy/evidence versions, checked-at/expiry, measured versus target RPO/RTO, approval/fencing state and safe blockers. No shared archive or cross-tenant hold details reach tenant readers.
+- Policy changes invalidate previous readiness; COMPLETE backup, PASSED isolated drill and VERIFIED cutover are independent evidence. A rejected deletion remains discoverable by its failed operation; a job blocked after acceptance remains visible with its hold/retention reason. Release/deletion/cutover retain distinct grants and approval checks.
+- Use [browser session](../../design/contracts/browser-session.md) and [operation recovery](../../design/contracts/operation-recovery.md): durable `POST /operations` before domain commands with `Operation-Id` and `Idempotency-Key`, scoped `GET /operations`/`GET /operations/{id}` after response loss. Receipt/local result commits atomically; uncertain external effects stay RECONCILING with the original key, never a new-key retry.
+- Acceptance: reload all editors/jobs, revoke scope, change policy during a check, expire an approval and place a hold during deletion. No stale readiness, response loss or UI action may bypass isolation/fencing/retention; recovery finds the original request even without its returned job ID.
+- Apply [read models](../../design/contracts/read-models.md) and [pilot acceptance](../../design/pilot-acceptance.md). These requirements close design gaps only; production recovery evidence still must be obtained.
