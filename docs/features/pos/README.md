@@ -1,5 +1,7 @@
 # Point of Sale (POS)
 
+> **Core-first delivery priority (8 December 2026):** C2 cash sale; C3 returns/cash control; C5 credit integration; P1 extra counter convenience. See the [approved execution roadmap](../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 ## Scope
 Counter sales and wholesale invoices for a generic Pakistani retailer: quotations, held carts, checkout, receipts, returns, exchanges and shift settlement. Support PKR, walk-in and registered customers, multiple outlets and optional tax configuration; do not assume pharmacy-specific products or regulation. Inventory, catalog, customers and credit are owned by their respective modules. All transactions carry outlet, operator, timestamps and immutable audit references.
 

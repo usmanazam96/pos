@@ -1,5 +1,31 @@
 # Cross-module owner contracts for the added capabilities
 
+Current C2 posting increment: [atomic CASH sale](atomic-cash-sale.md) now couples the supported single-line/base-unit invoice, cumulative remaining-receipt stock/MWA cost issue, applied cash movement, frozen issuer/item receipt and original-command recovery in one transaction. Tax/compliance/catalog/context and suitability gates remain live; APPLICABLE is blocked. Opening facts/ceilings remain intact. Current availability uses reviewed remaining receipt quantities. See implementation status for actual verification; older descriptions below are historical. Operator POS exposure and remaining C2/pilot acceptance are still pending.
+
+Current C2 prerequisite increment: [cash ownership and sale preparation](cash-sale-prerequisites.md) now provide operator-owned registers/sessions/opening float/stop, receipt-level eligibility coverage and persistent live CASH price/tax/stock preparation. Later inbound stays excluded while prior approved receipts retain eligibility. Preparation moves no sale money/stock and holds no reservation; stopped sessions remain unsettled. Next is the actual atomic invoice, remaining-receipt/cost issue, sale cash movement and immutable receipt. Live tax/compliance/catalog gates remain intact; APPLICABLE is blocked. See implementation status for actual verification; earlier scope descriptions below are historical.
+
+Current C1 owner increment: [authoritative operational eligibility/availability](operational-eligibility.md) adds independently reviewed exact stock watermarks, owner-independent withdrawal and read-only/locked on-hand evaluation for the installed opening-only untracked ledger. Live scoped catalog/tax/compliance/context gates remain required and APPLICABLE is blocked. Missing/stale suitability stays unknown, quarantine is blocked; no costs, reservations, planning or cash sale are introduced. C2 must extend remaining-receipt eligibility/stock consumption atomically before sales are enabled. Actual verification and remaining acceptance are in implementation status; earlier entries below are historical.
+
+Installed C1 handoff: [scoped catalog readiness](catalog-readiness.md) declares reviewed branch coverage and records paired candidate-bound receipts through tax/compliance application ports. Each owner evaluates live approved sources and authoritative settings context; catalog writes only its own coverage/decision/evidence tables. APPLICABLE remains blocked. Consumption rechecks source IDs/revisions/digests/deadlines, with source locks for write transactions and repeatable-read resolution. This does not complete operational eligibility/availability or cash sale.
+
+11 December authoritative context: [reviewed branch jurisdiction/currency](branch-context.md) now has immutable timezone-backed source capture, independent approval, review deadlines, withdrawal and fresh exact-match facts. Currency remains explicitly PKR/2 under the current ledger contract. Tax/compliance adapters and catalog activation remain fail-closed; context approval does not relink existing sources or confer trading authority. See implementation status for actual verification.
+
+
+
+11 December compliance owner: [classification and independent review](compliance-classification.md) now record explicit APPLICABLE/NOT_APPLICABLE decisions, review deadlines, immutable evidence, terminal withdrawal and advisory inspection. APPLICABLE still requires profile controls; both production tax/compliance readiness bindings deny. No catalog activation or trading authority is added. See implementation status for actual verification.
+
+
+
+11 December applicability owner: [explicit product/branch tax assignments](tax-assignments.md) now support immutable catalog/policy capture, independent approval, terminal withdrawal and live advisory inspection with atomic evidence/recovery. Both production readiness bindings still deny; full regulated profile controls and positive activation integration remain pending; authoritative branch context is now installed as linked above. Verification is recorded in implementation status.
+
+
+
+11 December persisted owner: [generic tax policies](tax-policies.md) now support immutable disabled/rate configuration, independent approval and terminal suspension with atomic evidence/original-key recovery. Explicit branch/product applicability is now installed as linked above; positive tax/compliance readiness bindings remain pending; configuration approval does not enable catalog trading. See current implementation status for actual verification.
+
+
+Installed gated catalog lifecycle: [activation and active identifiers](catalog-lifecycle.md) now provides atomic activation/reactivation/withdrawal, permanent reservation/publication/retirement and current identity resolution with immutable history. **Production activation remains blocked:** the real tax and compliance owners are not installed; both production bindings deny readiness. Positive transaction tests use test-only owner substitutes. This is not checkout, stock eligibility or C1 completion.
+
+
 [Contract catalog](README.md) · [POS](../features/pos/README.md) · [Inventory](../features/inventory-management/README.md) · [Accounting](../features/accounting/README.md)
 
 These internal application interfaces complete the design of the new modules' owner extensions. They are not implemented Java interfaces or public bypass endpoints. All calls receive verified `ActorContext`, an owning source reference/version and the shared operation identity; they enforce the same authorization, safety, optimistic revision and global lock order as public commands. No `REQUIRES_NEW` for local financial/stock handoffs.

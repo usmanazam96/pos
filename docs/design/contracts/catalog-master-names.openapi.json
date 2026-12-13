@@ -1,0 +1,368 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Installed manufacturer, brand and unit name corrections",
+    "version": "0.1.0"
+  },
+  "security": [
+    {
+      "browserSession": []
+    }
+  ],
+  "paths": {
+    "/api/v1/catalog/manufacturers/{id}": {
+      "patch": {
+        "operationId": "updateManufacturerNames",
+        "description": "Live organization catalog.manage. No query parameters. Replace names only; preserve code, status and relationships. Reason, reviewed master ETag and original replay key required. Atomic evidence; see catalog-master-names.md.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManufacturerNamesInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/Updated"
+          },
+          "400": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/Conflict"
+          },
+          "412": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/PreconditionFailed"
+          },
+          "422": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/UnprocessableEntity"
+          },
+          "428": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/PreconditionRequired"
+          },
+          "503": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/brands/{id}": {
+      "patch": {
+        "operationId": "updateBrandName",
+        "description": "Live organization catalog.manage. No query parameters. Replace names only; preserve code, status and relationships. Reason, reviewed master ETag and original replay key required. Atomic evidence; see catalog-master-names.md.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BrandNameInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/Updated"
+          },
+          "400": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/Conflict"
+          },
+          "412": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/PreconditionFailed"
+          },
+          "422": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/UnprocessableEntity"
+          },
+          "428": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/PreconditionRequired"
+          },
+          "503": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/units/{id}/name": {
+      "patch": {
+        "operationId": "updateUnitName",
+        "description": "Live organization catalog.manage and catalog.units.manage, including replay. No query parameters. Replace display name only; preserve unit code, dimension, precision, fractional policy, status and mappings. Reason, reviewed master ETag and original replay key required. Atomic evidence; see catalog-master-names.md.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnitNameInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/Updated"
+          },
+          "400": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/Conflict"
+          },
+          "412": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/PreconditionFailed"
+          },
+          "422": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/UnprocessableEntity"
+          },
+          "428": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/PreconditionRequired"
+          },
+          "503": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/Unavailable"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "browserSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "__Host-pos-session",
+        "description": "Opaque authenticated browser session cookie (Secure, HttpOnly, SameSite=Lax, Path=/, no Domain). Use browser credentials on same-origin HTTPS requests. It is not a bearer token, and a cookie without an authorized business context does not grant catalog access."
+      }
+    },
+    "schemas": {
+      "ManufacturerNamesInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "legalName",
+          "displayName",
+          "reason"
+        ],
+        "properties": {
+          "legalName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "displayName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        }
+      },
+      "BrandNameInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "reason"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        }
+      },
+      "UnitNameInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "reason"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        }
+      }
+    }
+  }
+}

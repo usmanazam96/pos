@@ -1,5 +1,7 @@
 # Audit and security
 
+> **Core-first delivery priority (8 December 2026):** Every core boundary and C6 operational evidence; continuous mandatory controls. See the [approved execution roadmap](../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 ## Scope and boundaries
 Define a shared authorization and audit contract for retail ERP operations across stores, tills and integrations. Enforcement belongs at the server/API layer even when the UI hides actions. Audit records support investigation; they do not replace financial ledger entries or provider logs.
 

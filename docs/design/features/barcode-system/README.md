@@ -1,8 +1,19 @@
 # Barcode system backend design
 
+Installed gated catalog lifecycle: [activation and active identifiers](../../contracts/catalog-lifecycle.md) now provides atomic activation/reactivation/withdrawal, permanent reservation/publication/retirement and current identity resolution with immutable history. **Production activation remains blocked:** the real tax and compliance owners are not installed; both production bindings deny readiness. Positive transaction tests use test-only owner substitutes. This is not checkout, stock eligibility or C1 completion.
+
+
+> **Core-first delivery priority (8 December 2026):** C1 active identifiers, C2 operational scans, C6 necessary labels; P1 extra layouts. See the [approved execution roadmap](../../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
+Installed checksum calculation: [contract](../../contracts/barcode-check-digit.md). The stateless browser endpoint requires catalog read and CSRF, shares the validation algorithm, and returns only syntax/checksum identity without assignment or trading authority. No schema change or new permission is needed.
+
 [Requirements](../../../features/barcode-system/README.md) · [Shared architecture](../../architecture.md)
 
 ## Read and recovery contracts
+
+Installed [administrative code lookup](../../contracts/catalog-draft-barcodes.md#administrative-lookup-by-code) uses a tenant/canonical indexed read and a REPEATABLE READ catalog snapshot. It requires organization catalog/barcode read grants, returns retired records explicitly, creates no records and includes no price, stock or scanner-workflow resolution.
+
+The installed [catalog barcode validation contract](../../contracts/catalog-workspace.md#barcode-syntax-validation) is a stateless EAN-13/UPC-A syntax/checksum subset. [Draft assignments](../../contracts/catalog-draft-barcodes.md) add persistent canonical reservations, captured unit factors and immediate draft retirement with a reason and reviewed parent revision. Original assignments and code reservations remain intact. Active resolution, scheduled retirement, code reuse, scanner and printing workflows below remain proposed.
 - [Counter reads](../../contracts/counter-reads.md#barcode-system) specifies assignment/profile/layout/template/logical-printer and label-job list/detail/history projections, permissions and hardware mapping. These are documented additions, not implemented endpoints.
 - [Atomic scan handoff](../../contracts/counter-reads.md#scan-to-cart-handoff) requires POS `resolutionId,deviceId,eventId,cartId,cartVersion` and server-bound scope/raw digest/resolved payload. POS claims the event with cart mutation; resolution audit alone is insufficient. Retry retains event; intentional repeat creates a new event; manual entry never fakes a scan.
 - [Operation recovery](../../contracts/operation-recovery.md) registers durable intent and scopes outcome list/detail; mutations use `Operation-Id` plus `Idempotency-Key`, committing local results atomically and reconciling uncertain print delivery without a blind new key.

@@ -1,5 +1,7 @@
 # Batch traceability frontend design
 
+> **Core-first delivery priority (8 December 2026):** C1 reject unsupported tracking; C4 full traceability before enabling tracked goods. Safety is never polish. See the [approved execution roadmap](../../../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 [Requirements](../../../../features/batch-traceability/README.md) · [Backend](../../../features/batch-traceability/README.md)
 [Architecture](../../architecture.md) · [Interaction patterns](../../interaction-patterns.md)
 

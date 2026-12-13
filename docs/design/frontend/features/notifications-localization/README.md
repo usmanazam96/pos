@@ -1,5 +1,7 @@
 # Notifications and localization — frontend design
 
+> **Core-first delivery priority (8 December 2026):** Essential supported-language usability in core; E1 messaging/expanded coverage; P1 presentation. See the [approved execution roadmap](../../../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 [Requirements](../../../../features/notifications-localization/README.md) · [Backend](../../../features/notifications-localization/README.md) · [Architecture](../../architecture.md) · [Interaction patterns](../../interaction-patterns.md)
 
 ## Routes and screen composition

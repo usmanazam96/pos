@@ -26,7 +26,8 @@ class BrowserSessionAuthenticationFilterTest {
     when(sessionService.recoverAuthenticatedSession("opaque-session"))
         .thenThrow(new DataAccessResourceFailureException("Private database connection details"));
     var jsonMapper = JsonMapper.builder().build();
-    var filter = new BrowserSessionAuthenticationFilter(sessionService, jsonMapper);
+    var filter = new BrowserSessionAuthenticationFilter(sessionService, jsonMapper,
+        new InstalledEndpointRegistry());
     var request = new MockHttpServletRequest("GET", "/api/v1/access/me");
     request.setCookies(new Cookie("__Host-pos-session", "opaque-session"));
     var response = new MockHttpServletResponse();

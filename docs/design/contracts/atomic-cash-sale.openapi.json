@@ -1,0 +1,1194 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Atomic single-line base-unit CASH sale",
+    "version": "1.0.0",
+    "description": "Coupled immutable invoice, remaining-receipt stock/cost issue, cash movement, receipt and original-command result. Live tax/compliance/catalog/context/eligibility gates remain intact; APPLICABLE stays blocked. Backend slice, not production/fiscal/hardware acceptance."
+  },
+  "paths": {
+    "/api/v1/pos/cash-preparations/{id}/post": {
+      "post": {
+        "operationId": "postAtomicCashSale",
+        "description": "Requires pos.cash.sales.post, actual owned session, existing fresh preparation/readiness/use/zero-price permissions and inventory.sale.issue. Same original command recovers historical result; different key for the same posted source conflicts. No query selectors. See atomic-cash-sale.md.",
+        "security": [
+          {
+            "browserSession": [],
+            "csrf": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "\"0\""
+            },
+            "description": "Original immutable preparation revision; retain on recovery."
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Original posting identity; retain source/payload/revision on unknown outcome."
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Posted original invoice reference or immutable historical invoice/receipt, without inventory costs.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "Vary": {
+                "schema": {
+                  "type": "string",
+                  "const": "Cookie"
+                }
+              },
+              "Location": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Immutable posted invoice URL."
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string",
+                  "const": "\"0\""
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Strict body/query/header error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Verified browser session required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Live posting/read membership, epoch and ownership required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Absent or foreign scoped source.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Live readiness, stale/expired/digest source, insufficient reviewed stock, already-posted preparation or original identity conflict.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Original preparation revision mismatch.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid digest/reason or unsupported exact amount/quantity.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Strong original source revision required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Storage/dependency/commit failure; outcome may be unknown. Recover with original command identity.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Input"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pos/cash-invoices/{id}": {
+      "get": {
+        "operationId": "readPostedCashInvoice",
+        "description": "Requires pos.cash.sales.read and own session or explicit sessions.read_all. Historical data is frozen and does not require fresh trading readiness. Cost visibility remains separately protected. No query selectors. See atomic-cash-sale.md.",
+        "security": [
+          {
+            "browserSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Posted original invoice reference or immutable historical invoice/receipt, without inventory costs.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "Vary": {
+                "schema": {
+                  "type": "string",
+                  "const": "Cookie"
+                }
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string",
+                  "const": "\"0\""
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Invoice"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Strict body/query/header error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Verified browser session required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Live posting/read membership, epoch and ownership required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Absent or foreign scoped source.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Live readiness, stale/expired/digest source, insufficient reviewed stock, already-posted preparation or original identity conflict.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Original preparation revision mismatch.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid digest/reason or unsupported exact amount/quantity.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Strong original source revision required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Storage/dependency/commit failure; outcome may be unknown. Recover with original command identity.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pos/cash-invoices/{id}/receipt": {
+      "get": {
+        "operationId": "readFrozenCashReceipt",
+        "description": "Requires pos.cash.sales.read and own session or explicit sessions.read_all. Historical data is frozen and does not require fresh trading readiness. Cost visibility remains separately protected. No query selectors. See atomic-cash-sale.md.",
+        "security": [
+          {
+            "browserSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Posted original invoice reference or immutable historical invoice/receipt, without inventory costs.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "Vary": {
+                "schema": {
+                  "type": "string",
+                  "const": "Cookie"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptDocument"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Strict body/query/header error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Verified browser session required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Live posting/read membership, epoch and ownership required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Absent or foreign scoped source.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Live readiness, stale/expired/digest source, insufficient reviewed stock, already-posted preparation or original identity conflict.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Original preparation revision mismatch.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid digest/reason or unsupported exact amount/quantity.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Strong original source revision required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Storage/dependency/commit failure; outcome may be unknown. Recover with original command identity.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "browserSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "__Host-pos-session"
+      },
+      "csrf": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-CSRF-Token"
+      }
+    },
+    "schemas": {
+      "Problem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "message",
+          "fieldErrors",
+          "correlationId",
+          "retryable"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {}
+          },
+          "correlationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "retryable": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Facts": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sessionVersion": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "contextId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "contextVersion": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "locationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "variantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "baseQuantity": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+          },
+          "receivedCash": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,16})(\\.[0-9]{1,2})?$"
+          },
+          "catalog": {
+            "$ref": "#/components/schemas/Catalog"
+          },
+          "tax": {
+            "$ref": "#/components/schemas/Tax"
+          },
+          "stock": {
+            "$ref": "#/components/schemas/Plan"
+          },
+          "exactExtendedAmount": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+          },
+          "change": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,16})(\\.[0-9]{1,2})?$"
+          }
+        },
+        "required": [
+          "sessionId",
+          "sessionVersion",
+          "contextId",
+          "contextVersion",
+          "locationId",
+          "variantId",
+          "baseQuantity",
+          "receivedCash",
+          "catalog",
+          "tax",
+          "stock",
+          "exactExtendedAmount",
+          "change"
+        ]
+      },
+      "Catalog": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "variantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "baseUnitId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "productVersion": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "configurationDigest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "taxDecisionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "complianceDecisionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "validUntil": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "priceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "priceVersion": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "unitPrice": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+          },
+          "taxInclusive": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "productId",
+          "variantId",
+          "baseUnitId",
+          "productVersion",
+          "configurationDigest",
+          "taxDecisionId",
+          "complianceDecisionId",
+          "validUntil",
+          "priceId",
+          "priceVersion",
+          "unitPrice",
+          "taxInclusive"
+        ]
+      },
+      "Tax": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "assignmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "assignmentVersion": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "policyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "policyVersion": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "DISABLED",
+              "CONFIGURED"
+            ]
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "EXCLUSIVE",
+              "INCLUSIVE"
+            ]
+          },
+          "rounding": {
+            "type": "string",
+            "enum": [
+              "HALF_UP",
+              "HALF_EVEN",
+              "DOWN"
+            ]
+          },
+          "roundedLineAmount": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+          },
+          "net": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+          },
+          "tax": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+          },
+          "gross": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+          },
+          "ratePercent": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+          },
+          "validUntil": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "assignmentId",
+          "assignmentVersion",
+          "policyId",
+          "policyVersion",
+          "mode",
+          "basis",
+          "rounding",
+          "roundedLineAmount",
+          "net",
+          "tax",
+          "gross",
+          "ratePercent",
+          "validUntil"
+        ]
+      },
+      "Plan": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "poolId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "poolVersion": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "balanceVersion": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "eligibilityReviewId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "eligibilityVersion": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "eligibleOnHand": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+          },
+          "baseQuantity": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+          },
+          "allocations": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1000,
+            "items": {
+              "$ref": "#/components/schemas/Allocation"
+            }
+          },
+          "validUntil": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "poolId",
+          "poolVersion",
+          "balanceVersion",
+          "eligibilityReviewId",
+          "eligibilityVersion",
+          "eligibleOnHand",
+          "baseQuantity",
+          "allocations",
+          "validUntil"
+        ]
+      },
+      "Allocation": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "movementId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "availableBefore": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+          },
+          "baseQuantity": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+          }
+        },
+        "required": [
+          "movementId",
+          "availableBefore",
+          "baseQuantity"
+        ]
+      },
+      "Input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "preparationDigest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "preparationDigest",
+          "reason"
+        ]
+      },
+      "Result": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "invoiceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "const": 0
+          },
+          "status": {
+            "type": "string",
+            "const": "POSTED"
+          }
+        },
+        "required": [
+          "invoiceId",
+          "version",
+          "status"
+        ]
+      },
+      "Labels": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "productSku": {
+            "type": "string"
+          },
+          "variantSku": {
+            "type": "string"
+          },
+          "productName": {
+            "type": "string"
+          },
+          "unitCode": {
+            "type": "string"
+          },
+          "unitName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "productSku",
+          "variantSku",
+          "productName",
+          "unitCode",
+          "unitName"
+        ]
+      },
+      "Issuer": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "businessName": {
+            "type": "string"
+          },
+          "branchName": {
+            "type": "string"
+          },
+          "registerCode": {
+            "type": "string"
+          },
+          "registerName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "businessName",
+          "branchName",
+          "registerCode",
+          "registerName"
+        ]
+      },
+      "Invoice": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "branchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "displayNumber": {
+            "type": "string",
+            "pattern": "^CS-[0-9]{10,}$"
+          },
+          "preparationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "preparationDigest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "sessionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ownerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "postedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "businessDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "currencyCode": {
+            "type": "string",
+            "const": "PKR"
+          },
+          "facts": {
+            "$ref": "#/components/schemas/Facts"
+          },
+          "labels": {
+            "$ref": "#/components/schemas/Labels"
+          },
+          "issuer": {
+            "$ref": "#/components/schemas/Issuer"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "const": 0
+          }
+        },
+        "required": [
+          "id",
+          "branchId",
+          "number",
+          "displayNumber",
+          "preparationId",
+          "preparationDigest",
+          "sessionId",
+          "ownerId",
+          "postedAt",
+          "businessDate",
+          "timezone",
+          "currencyCode",
+          "facts",
+          "labels",
+          "issuer",
+          "reason",
+          "version"
+        ]
+      },
+      "Receipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "invoiceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "string"
+          },
+          "branchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "registerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "operatorId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "postedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "businessDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "currencyCode": {
+            "type": "string",
+            "const": "PKR"
+          },
+          "issuer": {
+            "$ref": "#/components/schemas/Issuer"
+          },
+          "item": {
+            "$ref": "#/components/schemas/Labels"
+          },
+          "variantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "baseUnitId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+          },
+          "unitPrice": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+          },
+          "net": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+          },
+          "tax": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+          },
+          "gross": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+          },
+          "receivedCash": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+          },
+          "change": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+          },
+          "ratePercent": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+          },
+          "taxBasis": {
+            "type": "string",
+            "enum": [
+              "EXCLUSIVE",
+              "INCLUSIVE"
+            ]
+          },
+          "taxMode": {
+            "type": "string",
+            "enum": [
+              "DISABLED",
+              "CONFIGURED"
+            ]
+          },
+          "policyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "policyVersion": {
+            "type": "integer",
+            "minimum": 0,
+            "format": "int64"
+          },
+          "rounding": {
+            "type": "string",
+            "enum": [
+              "HALF_UP",
+              "HALF_EVEN",
+              "DOWN"
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "const": "POSTED_CASH_SALE_RECEIPT"
+          }
+        },
+        "required": [
+          "invoiceId",
+          "number",
+          "branchId",
+          "registerId",
+          "operatorId",
+          "postedAt",
+          "businessDate",
+          "timezone",
+          "currencyCode",
+          "issuer",
+          "item",
+          "variantId",
+          "baseUnitId",
+          "quantity",
+          "unitPrice",
+          "net",
+          "tax",
+          "gross",
+          "receivedCash",
+          "change",
+          "ratePercent",
+          "taxBasis",
+          "taxMode",
+          "policyId",
+          "policyVersion",
+          "rounding",
+          "scope"
+        ]
+      },
+      "ReceiptDocument": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "receipt": {
+            "$ref": "#/components/schemas/Receipt"
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "required": [
+          "receipt",
+          "digest"
+        ]
+      }
+    }
+  }
+}

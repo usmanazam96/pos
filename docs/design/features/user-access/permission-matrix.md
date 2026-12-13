@@ -17,6 +17,8 @@ Reuse the already documented `marker.manage`, `marker.assign`, `receiptPolicy.co
 
 ## Registry mapping and release gate
 
+An initial [installed transport registry](../../../../backend/README.md#installed-endpoint-boundaries) now covers the eight implemented browser/current-access method/path pairs, controller bindings, authentication and CSRF boundaries, with startup mapping validation and runtime deny-by-default matching. The broader entries and DTO/query/output mappings below remain proposed; this transport slice does not install the 33-feature permission catalog or any domain endpoint.
+
 Each installed registry entry must bind `{module,pageId,routeNames,sectionId,actionId,permissionCodes,scopeKinds,ownershipPolicy,objectPolicy,approvalPolicy,delegationClass,sensitivity,fieldRules,apiBindings,queryRules,artifactRules,exportRules,registryVersion}`. `apiBindings` enumerates HTTP method/path plus application method/domain policy; no prefix wildcard automatically authorizes a new endpoint. `fieldRules` enumerates DTO/property paths and read/write conditions, including nested references, errors, history before/after and derived values. Unknown properties deny by default; reject forbidden writes, omit forbidden reads server-side.
 
 `queryRules` binds tenant/branch/owner predicates and allowed filters, sorts, groupings, counts and aggregates to the same field sensitivity. `artifactRules` identifies source authorization, purpose, download/preview/print permission and live epoch checks. `exportRules` freezes authorized columns/scope and rechecks worker execution, publication, job poll and download; a previously generated file is not a bearer bypass. Reports and mobile/analytics projections cannot broaden the source owner's permission, including through small-group or complementary aggregate inference. Configuration secrets are write-only via secret references where contracted, never echoed to admins.
@@ -46,6 +48,14 @@ Before release, enumerate every method/path, DTO field and output channel from t
 | Invoice configuration | Content, identity/numbering | Read → `pos.invoice-settings.read`; edit allowed template/numbering policy → `pos.invoice-settings.manage` | B/O explicitly; preserve issued numbers, source facts, statutory content and fiscal owner checks; no arbitrary counter reset |
 
 ## 02 — product-management
+
+The installed unit-to-unit preview requires live organization `catalog.read` in a verified browser context, matching existing mapping/conversion reads. It exposes no costs or stock and creates no new grant or posting authority. See [unit conversion](../../contracts/catalog-unit-conversion.md).
+
+The installed stateless barcode check-digit calculator requires live organization `catalog.read` plus verified browser Origin/CSRF, matching syntax validation. It does not require/manage assignments or install grants. See [calculator contract](../../contracts/barcode-check-digit.md).
+
+Installed unit display-name corrections require both organization `catalog.manage` and `catalog.units.manage`, including replay. Unit detail/list reads remain `catalog.read`; history additionally needs `catalog.history.read`. No new grants are installed. See [unit name corrections](../../contracts/catalog-master-names.md#unit-display-names).
+
+Installed master-status PATCH commands require organization `catalog.manage`; unit status additionally requires organization `catalog.units.manage`. Reads remain `catalog.read`. Same-key replay repeats the live manage checks. No new capabilities/grants, status cascades or product activation are installed by [master status changes](../../contracts/catalog-workspace.md#master-status-changes).
 
 | Page | Section | Action → permission | Scope / field and safety restrictions |
 | --- | --- | --- | --- |
@@ -79,9 +89,13 @@ Before release, enumerate every method/path, DTO field and output channel from t
 
 ## 06 — inventory-management
 
+Installed [opening posting](../../contracts/opening-stock-posting.md) requires the original independent approver plus all of `inventory.adjust.post`, `inventory.adjust.approve` and `inventory.cost.read`. An initial cumulative branch ceiling has no default and is configured through `inventory.adjust.policy.manage`; policy reads add cost read. Exact balance reads require `inventory.read`, valuation adds `inventory.cost.read`, movement reads add `inventory.history.read`. New permissions are registered without automatic grants. No approval-limit bypass or sale eligibility is implied.
+
+
 | Page | Section | Action → permission | Scope / field and safety restrictions |
 | --- | --- | --- | --- |
 | Stock | Balances, movements and valuation | Read quantity → `inventory.read`; cost/MWA/margin → `inventory.cost.read` | B + location, including report/filter/export derivatives; no valuation from a generic quantity grant |
+| Inventory locations — initial setup | `GET/POST /inventory/locations`, `GET /inventory/locations/{id}` | Read → `inventory.read`; create → `inventory.locations.manage` | Active B only; initial branch region required, unique code, recorded reason; no stock posting or lifecycle updates implied |
 | Counts/adjustments | Count input, discrepancy and posting | Capture → `inventory.count.manage`; adjust → `inventory.adjust.post`; approve → `inventory.adjust.approve`; approve negative stock policy exception → `inventory.negative.approve` | Independent approval by limits; no recall/expiry/quarantine bypass, no direct balance setters |
 | Stock output | Movement history/export | History → `inventory.history.read`; export → `inventory.export` + `inventory.read` | B; cost columns add cost read; source references independently authorized |
 
@@ -145,6 +159,10 @@ Before release, enumerate every method/path, DTO field and output channel from t
 
 ## 14 — barcode-system
 
+Installed administrative `POST /catalog/barcodes/lookup` requires organization `catalog.read` + `barcode.read`; Origin/CSRF still apply to this stateless POST. It creates no command receipt and grants no `barcode.resolve` or owning workflow authority.
+
+Installed draft subset: assignment GET requires organization `catalog.read` + `barcode.read`; assignment POST requires organization `catalog.manage` + `barcode.manage`. These barcode capabilities use catalog resource actions `BARCODE_READ`/`BARCODE_MANAGE` and are installed without grants. The stateless checksum checker still requires only `catalog.read`. Active workflow resolution and label capabilities below remain proposed. See [draft barcode assignments](../../contracts/catalog-draft-barcodes.md).
+
 | Page | Section | Action → permission | Scope / field and safety restrictions |
 | --- | --- | --- | --- |
 | Identifiers | Assignment, symbology and resolution | Read → `barcode.read`; assign/configure → `barcode.manage`; resolve for workflow → `barcode.resolve` + owning workflow permission | O catalog/B workflow; scanned data never overrides cart/version/device or batch/compliance checks |
@@ -171,6 +189,9 @@ Before release, enumerate every method/path, DTO field and output channel from t
 | Completeness | Reconciliation and repair | Read reconciliation → `reporting.reconciliation.read`; rebuild → `reporting.rebuild` | Authorized feeds/branches; repair does not grant ledger posting or access to raw payroll |
 
 ## 17 — hardware-integration
+
+Installed bounded profile owner: `hardware.profiles.read`, `.manage`, `.approve` and `.withdraw` are separate branch-scoped grants (none assigned automatically). Approval requires an actual actor independent of the creator. These rights grant no device mutation, source-document read/print, scanner use or trading authority. See [profile contract](../../contracts/device-profile-reviews.md).
+
 
 | Page | Section | Action → permission | Scope / field and safety restrictions |
 | --- | --- | --- | --- |

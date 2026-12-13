@@ -1,5 +1,7 @@
 # Persisted product batches, quality holds and recall traceability
 
+> **Core-first delivery priority (8 December 2026):** C1 reject unsupported tracking; C4 full traceability before enabling tracked goods. Safety is never polish. See the [approved execution roadmap](../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 ## Scope
 Phase 1 capability, enabled per product: persist physical batch/lot identity from receipt or opening stock through storage, sale, transfer, return and disposal. Batch and lot are synonyms here; an Excel import job is a different kind of batch. Expiry tracking requires lot tracking, but lots can exist without expiry. Non-stock services do not have lots; serial tracking remains independently configurable. Inventory owns the lot/movement truth; this specification refines its identity, provenance and recall rules.
 

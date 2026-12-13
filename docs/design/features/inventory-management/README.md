@@ -1,10 +1,20 @@
 # Inventory management backend design
 
+Installed operator integration: [opening-stock workspace](../../contracts/opening-stock-workspace.md) at `/app/inventory` now exercises existing setup/source/review/post/read-back owners with permission gates, exact strings and original-key recovery. This is frontend integration, not a new backend stock or activation feature. Trading readiness remains pending.
+
+Current C1 continuation: [approved opening-stock posting](../../contracts/opening-stock-posting.md) adds immutable source-unique movements, exact balances, branch cost pools/events, catalog historical pins and an explicit cumulative opening ceiling. Quantity and valuation reads have separate permissions. Verification is recorded in implementation status; C1 still needs activation, identifier and trading-eligibility prerequisites; the opening operator workflow is now installed.
+
+10 December increment: [opening source capture and independent review](../../contracts/opening-stock-sources.md) adds immutable exact quantity/cost sources, independent review, scoped valuation reads and atomic command/evidence recovery. The formerly deferred source/review tests are now part of the posting verification batch; see current implementation status. Review is `APPROVED_PENDING_POSTING`; the separate posting command advances the source to `POSTED`. The opening operator workspace is now linked above. C1 remains incomplete.
+
+> **Core-first delivery priority (8 December 2026):** C1 stock/opening movements and balances; C3 returns; C4 receipts/costs; C6 reconciled counts and release. See the [approved execution roadmap](../../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 The [owner handoff contracts](../../contracts/owner-handoffs.md) add repair-WIP issue/unused-return allocations and shared counter/channel fulfillment interfaces. Customer repair custody never becomes stock; billing an already-issued repair part never creates another inventory issue. These constraints complement the existing movement/reservation ownership below.
 
 Requirements: [inventory management](../../../features/inventory-management/README.md). Inherits [shared architecture](../../architecture.md); the global transaction/lock order applies to every caller.
 
 ## Boundary and components
+
+Installed prerequisite: [initial location ownership](../../contracts/operational-branch-setup.md), requiring the settings owner's configured branch timezone. The inventory module uses an application policy port rather than editing settings tables. The opening-only posting/costing continuation is linked above; broader allocation and posting services below remain targets.
 
 Inventory is the only writer of physical quantities, reservations and operational moving weighted-average (MWA) cost. Batch traceability and availability are subdomains of this module, not independently updated stock databases. Purchasing, POS, imports and transfers call application interfaces inside their own posting transaction.
 

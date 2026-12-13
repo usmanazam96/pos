@@ -1,5 +1,7 @@
 # Audit and security review — frontend design
 
+> **Core-first delivery priority (8 December 2026):** Every core boundary and C6 operational evidence; continuous mandatory controls. See the [approved execution roadmap](../../../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 [Requirements](../../../../features/audit-security/README.md) · [Backend](../../../features/audit-security/README.md) · [Architecture](../../architecture.md) · [Interaction patterns](../../interaction-patterns.md)
 
 ## Scope and screen map

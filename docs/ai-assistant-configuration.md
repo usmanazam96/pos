@@ -24,6 +24,8 @@ Start with only `AGENTS.md`. Add tool-specific files when a real requirement can
 
 ## Shared `AGENTS.md`
 
+The repository's actual root [AGENTS.md](../AGENTS.md) now includes the approved [core-first roadmap](core-first-roadmap.md). Preserve that priority and its meaningful-backend-milestone exception to feature counts when configuring any assistant. The sample below is a supplement, not a replacement for those current instructions.
+
 Codex discovers `AGENTS.md` from the project hierarchy. Antigravity supports `AGENTS.md` as a workspace or directory rule. Junie supports a root `AGENTS.md` and can combine it with Junie-specific project guidance.
 
 Create this file at the repository root:
@@ -38,9 +40,9 @@ Also read the affected feature requirements and matching backend/frontend design
 Shared architecture and contracts override abbreviated feature examples.
 
 Important project status:
-- The executable is currently a Java 21 Maven skeleton.
-- Java 25 LTS, Spring Boot 4.1.1, PostgreSQL and React/TypeScript are design targets,
-  not installed functionality.
+- Java 25/Spring Boot 4.1.1 catalog/pricing foundations are installed; core stock/checkout operations remain pending. Consult current implementation status.
+- The installed stack does not imply the full design is implemented. Follow
+  docs/core-first-roadmap.md for delivery order and implementation-status.md for evidence.
 - Do not claim a documented feature is implemented or tested.
 
 Mandatory safeguards:

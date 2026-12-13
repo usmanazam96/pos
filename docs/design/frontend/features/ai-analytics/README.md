@@ -1,5 +1,7 @@
 # Advisory analytics — frontend design
 
+> **Core-first delivery priority (8 December 2026):** E2 after reliable audited operational history; no prerequisite for core posting. See the [approved execution roadmap](../../../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 [Requirements](../../../../features/ai-analytics/README.md) · [Backend](../../../features/ai-analytics/README.md) · [Architecture](../../architecture.md) · [Interaction patterns](../../interaction-patterns.md)
 
 ## Scope and routes

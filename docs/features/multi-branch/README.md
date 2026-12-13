@@ -1,5 +1,7 @@
 # Multi-branch operations
 
+> **Core-first delivery priority (8 December 2026):** Branch isolation from C1; E1 dispatch/in-transit/receipt transfers and consolidation. See the [approved execution roadmap](../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 ## Scope and workflows
 
 Support one organization operating multiple Pakistan POS locations with branch-local sales, stock, cash, staff and tax settings, plus explicitly authorized consolidated reporting. Start with branch registry and data isolation, then stock transfers and centrally managed catalog/pricing overrides. Defer franchise settlement, cross-company consolidation and multi-currency. All amounts default to PKR; branch timezone, address and local tax configuration are explicit.

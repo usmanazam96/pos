@@ -26,18 +26,27 @@ public class BrowserSessionAuthenticationFilter extends OncePerRequestFilter {
 
   private final BrowserSessionService browserSessionService;
   private final JsonMapper jsonMapper;
+  private final InstalledEndpointRegistry registry;
+  private final String allowedOrigin;
 
   public BrowserSessionAuthenticationFilter(
-      BrowserSessionService browserSessionService, JsonMapper jsonMapper) {
+      BrowserSessionService browserSessionService, JsonMapper jsonMapper,
+      InstalledEndpointRegistry registry) {
+    this(browserSessionService, jsonMapper, registry, "https://localhost:5173");
+  }
+
+  public BrowserSessionAuthenticationFilter(
+      BrowserSessionService browserSessionService, JsonMapper jsonMapper,
+      InstalledEndpointRegistry registry, String allowedOrigin) {
     this.browserSessionService = browserSessionService;
     this.jsonMapper = jsonMapper;
+    this.registry = registry;
+    this.allowedOrigin = allowedOrigin;
   }
 
   @Override
   protected boolean shouldNotFilter(HttpServletRequest request) {
-    // Only installed read routes use this bridge; unsafe routes retain their CSRF boundary.
-    return !"GET".equals(request.getMethod())
-        || !(request.getContextPath() + "/api/v1/access/me").equals(request.getRequestURI());
+    return !registry.requiresVerifiedBrowser(request);
   }
 
   @Override
@@ -60,6 +69,25 @@ public class BrowserSessionAuthenticationFilter extends OncePerRequestFilter {
     } catch (DataAccessException exception) {
       problem(response, 503, "AUTHORIZATION_UNAVAILABLE", "The access service is unavailable");
       return;
+    }
+    if (!List.of("GET", "HEAD", "OPTIONS", "TRACE").contains(request.getMethod())) {
+      if (!allowedOrigin.equals(request.getHeader("Origin"))) {
+        problem(response, 403, "CSRF_INVALID", "The security token is invalid or expired");
+        return;
+      }
+      try {
+        var validation = browserSessionService.validateAuthenticatedSession(
+            sessionId, request.getHeader("X-CSRF-Token"));
+        if (validation != BrowserSessionService.SessionValidation.ACTIVE) {
+          problem(response, validation == BrowserSessionService.SessionValidation.INVALID ? 403 : 401,
+              validation == BrowserSessionService.SessionValidation.INVALID ? "CSRF_INVALID" : "SESSION_EXPIRED",
+              "The session or security token is invalid or expired");
+          return;
+        }
+      } catch (DataAccessException exception) {
+        problem(response, 503, "AUTHORIZATION_UNAVAILABLE", "The access service is unavailable");
+        return;
+      }
     }
     if (session.businessId() == null) {
       problem(response, 409, "CONTEXT_SELECTION_REQUIRED", "Choose an authorized workspace");

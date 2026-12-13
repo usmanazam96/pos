@@ -1,6 +1,16 @@
 # Inventory Management
 
+Installed operator integration: [opening-stock workspace](../../design/contracts/opening-stock-workspace.md) at `/app/inventory` now exercises existing setup/source/review/post/read-back owners with permission gates, exact strings and original-key recovery. This is frontend integration, not a new backend stock or activation feature. Trading readiness remains pending.
+
+Current C1 continuation: [approved opening-stock posting](../../design/contracts/opening-stock-posting.md) adds immutable source-unique movements, exact balances, branch cost pools/events, catalog historical pins and an explicit cumulative opening ceiling. Quantity and valuation reads have separate permissions. Verification is recorded in implementation status; C1 still needs activation, identifier and trading-eligibility prerequisites; the opening operator workflow is now installed.
+
+10 December increment: [opening source capture and independent review](../../design/contracts/opening-stock-sources.md) adds immutable exact quantity/cost sources, independent review, scoped valuation reads and atomic command/evidence recovery. The formerly deferred source/review tests are now part of the posting verification batch; see current implementation status. Review is `APPROVED_PENDING_POSTING`; the separate posting command advances the source to `POSTED`. The opening operator workspace is now linked above. C1 remains incomplete.
+
+> **Core-first delivery priority (8 December 2026):** C1 stock/opening movements and balances; C3 returns; C4 receipts/costs; C6 reconciled counts and release. See the [approved execution roadmap](../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 ## Scope
+
+Installed first C1 increment: [branch-region and location setup](../../design/contracts/operational-branch-setup.md) now provides authorized persisted prerequisites with local-command replay and atomic evidence. Opening movements/balances/costs now have a bounded implementation linked above; broader posting workflows below remain targets.
 Maintain auditable stock by outlet, location and product variant in base units for a generic retailer/wholesaler. Sources include purchase receipt, POS sale/return, transfers, adjustments and counts. Support optional lot/expiry tracking only for merchants that need it; do not impose pharmacy rules.
 
 ## Workflows

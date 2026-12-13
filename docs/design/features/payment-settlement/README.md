@@ -1,5 +1,7 @@
 # Payment settlement — backend design
 
+> **Core-first delivery priority (8 December 2026):** C2/C3 cash/manual reconciliation; provider settlement gates before integrated-provider production. See the [approved execution roadmap](../../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 [Requirements](../../../features/payment-settlement/README.md) · [Frontend](../../frontend/features/payment-settlement/README.md) · [Architecture](../../architecture.md)
 
 ## Boundary and activation

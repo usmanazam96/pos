@@ -1,5 +1,7 @@
 # Warranty and repairs
 
+> **Core-first delivery priority (8 December 2026):** E1 after core owners and selected custody/WIP/claim gates. See the [approved execution roadmap](../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 [Backend design](../../design/features/warranty-repairs/README.md) · [Frontend design](../../design/frontend/features/warranty-repairs/README.md)
 
 ## Scope and ownership

@@ -1,5 +1,7 @@
 # Owner mobile workspace — frontend design
 
+> **Core-first delivery priority (8 December 2026):** E1 after operational owners; reuse scoped core APIs. See the [approved execution roadmap](../../../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 [Requirements](../../../../features/owner-mobile-app/README.md) · [Backend](../../../features/owner-mobile-app/README.md) · [Architecture](../../architecture.md) · [Interaction patterns](../../interaction-patterns.md)
 
 ## Scope and navigation

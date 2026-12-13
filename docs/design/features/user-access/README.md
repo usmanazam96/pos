@@ -1,5 +1,7 @@
 # User access — backend implementation design
 
+> **Core-first delivery priority (8 December 2026):** C1-C6 live authorization and usable staff/role administration; continuous mandatory security. See the [approved execution roadmap](../../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 [Requirements](../../../features/user-access/README.md) · [Shared architecture](../../architecture.md)
 
 ## Review contract completion
@@ -171,5 +173,11 @@ The [matrix](permission-matrix.md) maps general settings to `settings.read`, `se
 ## Implementation status
 
 The backend now has an initial browser-session implementation and `GET /api/v1/access/me`; see [backend implementation status](../../../../backend/README.md) for its installed behavior and verification command. The self-read uses a freshly verified cookie/session context, selected business membership, live branch membership and role grants; it does not authorize domain commands or administrative preview. Field capabilities remain empty because no domain field-policy handlers are installed.
+
+The shared `AccessPolicy.require` foundation is also implemented for authenticated browser actors and low-risk internal resources. It rechecks live identity/epoch, explicit organization/branch scope, optional self ownership and exact permission metadata, returning immutable grant provenance and a request-local decision ID. Restricted/high-risk policies fail closed; the field mask is empty and conveys no field authority. No domain endpoint is installed, and owner record lookup, transaction lock ordering, domain/field registry, approvals and audit persistence remain separate gates. See the backend status for precise limitations and tests.
+
+The installed transport registry now binds the eight existing browser/current-access HTTP method/path pairs to their controller methods, authentication boundary and CSRF owner. Request authorization, the browser authentication bridge and the four session-adapter CSRF exceptions share that immutable allowlist. Startup validates discovered API handlers against it and fails on unmapped, missing, method-unrestricted, substituted or ambiguous bindings. Exact methods only are allowed, including denial of implicit HEAD/OPTIONS. This is not the complete page/action/field/query/artifact/export registry and enables no additional domain route; see [installed endpoint boundaries](../../../../backend/README.md#installed-endpoint-boundaries).
+
+The database initialization foundation now targets PostgreSQL with Boot-managed Flyway, versioned access/session migrations, fail-closed unmanaged-schema handling and a composite session branch/business constraint. H2 is confined to fast tests using those migrations. JDBC timestamp bindings are PostgreSQL-compatible; Testcontainers acceptance is installed but execution remains blocked until a Docker daemon is available. This preserves the existing global login identities and installed permission catalog, not the complete tenant-qualified administration schema above. See the [database setup and verification](../../../../backend/README.md#postgresql-and-versioned-initialization) for required environment variables, migration adoption limits and precise test evidence.
 
 The remaining contracts above are designs, not runtime implementation or validation evidence. The registry must be mapped to installed endpoints, DTO schemas and policy handlers before implementation acceptance. Settings ownership and screens are specified in the [general-settings backend](../general-settings/README.md) and [general-settings frontend](../../frontend/features/general-settings/README.md) designs.

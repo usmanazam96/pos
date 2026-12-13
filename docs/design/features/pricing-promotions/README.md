@@ -1,5 +1,7 @@
 # Pricing and promotions — backend design
 
+> **Core-first delivery priority (8 December 2026):** C1/C2 base pricing and required basic discount/tax snapshots; E1 advanced campaigns; P1 screen refinements. See the [approved execution roadmap](../../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 [Requirements](../../../features/pricing-promotions/README.md) · [Frontend](../../frontend/features/pricing-promotions/README.md) · [Architecture](../../architecture.md)
 
 ## Boundary and components

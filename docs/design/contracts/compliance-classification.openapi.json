@@ -1,0 +1,1493 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Independent branch/product compliance classification review",
+    "version": "1.0.0",
+    "description": "Current integration: catalog-readiness.md defines explicit reviewed branch coverage, paired candidate-bound decisions and live source revalidation; APPLICABLE remains blocked. Source review/inspection alone is insufficient. Historical boundary description: Immutable APPLICABLE/NOT_APPLICABLE classification sources, independent approval, explicit review deadlines, terminal withdrawal and advisory inspection. APPLICABLE always remains PROFILE_REQUIRED; NOT_APPLICABLE_REVIEWED is not an activation proof. No default classification, inferred exemption, automatic grant or positive tax/compliance binding."
+  },
+  "paths": {
+    "/api/v1/compliance/classifications": {
+      "get": {
+        "operationId": "listComplianceClassifications",
+        "description": "Requires verified selected-branch membership and compliance.classifications.read. Organization or matching branch grants accepted. Explicit classification review only; no tax/catalog activation proof, profile satisfaction, legal certification or sensitive subject evidence. Unknown selectors, query overrides, approval flags and scalar coercion are rejected.",
+        "parameters": [
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Exclusive UUID cursor from nextCursor. No other/repeated/empty query parameters."
+          }
+        ],
+        "security": [
+          {
+            "browserSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Private reviewed classification reference/history or advisory inspection; not trading authority.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Vary": {
+                "schema": {
+                  "const": "Cookie"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "draftComplianceClassification",
+        "description": "Requires verified selected-branch membership and compliance.classifications.manage. Organization or matching branch grants accepted. Explicit classification review only; no tax/catalog activation proof, profile satisfaction, legal certification or sensitive subject evidence. Unknown selectors, query overrides, approval flags and scalar coercion are rejected.",
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "browserSession": [],
+            "csrf": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Private reviewed classification reference/history or advisory inspection; not trading authority.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Vary": {
+                "schema": {
+                  "const": "Cookie"
+                }
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^\"[0-9]+\"$"
+                }
+              },
+              "Location": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Input"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/compliance/classifications/{id}": {
+      "get": {
+        "operationId": "readComplianceClassification",
+        "description": "Requires verified selected-branch membership and compliance.classifications.read. Organization or matching branch grants accepted. Explicit classification review only; no tax/catalog activation proof, profile satisfaction, legal certification or sensitive subject evidence. Unknown selectors, query overrides, approval flags and scalar coercion are rejected.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "browserSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Private reviewed classification reference/history or advisory inspection; not trading authority.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Classification"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Vary": {
+                "schema": {
+                  "const": "Cookie"
+                }
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^\"[0-9]+\"$"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/compliance/classifications/{id}/history": {
+      "get": {
+        "operationId": "readComplianceClassificationHistory",
+        "description": "Requires verified selected-branch membership and compliance.classifications.read. Organization or matching branch grants accepted. Explicit classification review only; no tax/catalog activation proof, profile satisfaction, legal certification or sensitive subject evidence. Unknown selectors, query overrides, approval flags and scalar coercion are rejected.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "browserSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Private reviewed classification reference/history or advisory inspection; not trading authority.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "maxItems": 3,
+                  "items": {
+                    "$ref": "#/components/schemas/Event"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Vary": {
+                "schema": {
+                  "const": "Cookie"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/compliance/classifications/{id}/approve": {
+      "post": {
+        "operationId": "approveComplianceClassification",
+        "description": "Requires verified selected-branch membership and compliance.classifications.approve. Organization or matching branch grants accepted. Explicit classification review only; no tax/catalog activation proof, profile satisfaction, legal certification or sensitive subject evidence. Unknown selectors, query overrides, approval flags and scalar coercion are rejected.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\"[0-9]+\"$"
+            },
+            "description": "Strong original policy revision; unchanged with original key during recovery."
+          }
+        ],
+        "security": [
+          {
+            "browserSession": [],
+            "csrf": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Private reviewed classification reference/history or advisory inspection; not trading authority.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Vary": {
+                "schema": {
+                  "const": "Cookie"
+                }
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^\"[0-9]+\"$"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Reason"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/compliance/classifications/{id}/withdraw": {
+      "post": {
+        "operationId": "withdrawComplianceClassification",
+        "description": "Requires verified selected-branch membership and compliance.classifications.withdraw. Organization or matching branch grants accepted. Explicit classification review only; no tax/catalog activation proof, profile satisfaction, legal certification or sensitive subject evidence. Unknown selectors, query overrides, approval flags and scalar coercion are rejected.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\"[0-9]+\"$"
+            },
+            "description": "Strong original policy revision; unchanged with original key during recovery."
+          }
+        ],
+        "security": [
+          {
+            "browserSession": [],
+            "csrf": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Private reviewed classification reference/history or advisory inspection; not trading authority.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Vary": {
+                "schema": {
+                  "const": "Cookie"
+                }
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^\"[0-9]+\"$"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Reason"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/compliance/classifications/products/{productId}/applicability": {
+      "get": {
+        "operationId": "inspectComplianceClassification",
+        "description": "Requires verified selected-branch membership and compliance.classifications.read. Organization or matching branch grants accepted. Explicit classification review only; no tax/catalog activation proof, profile satisfaction, legal certification or sensitive subject evidence. Unknown selectors, query overrides, approval flags and scalar coercion are rejected.",
+        "parameters": [
+          {
+            "name": "productId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "browserSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Private reviewed classification reference/history or advisory inspection; not trading authority.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Inspection"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Vary": {
+                "schema": {
+                  "const": "Cookie"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Sanitized problem; 503 unknown outcomes retain original key/payload/revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "browserSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "__Host-pos-session"
+      },
+      "csrf": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-CSRF-Token"
+      }
+    },
+    "schemas": {
+      "Input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "productId",
+          "productVersion",
+          "jurisdiction",
+          "applicability",
+          "validFrom",
+          "validUntil",
+          "nextReviewAt",
+          "authorityRef",
+          "evidenceRef",
+          "reason"
+        ],
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "productVersion": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "jurisdiction": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "applicability": {
+            "enum": [
+              "NOT_APPLICABLE",
+              "APPLICABLE"
+            ]
+          },
+          "classificationCode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 64
+          },
+          "validFrom": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO instant at microsecond precision; no numeric epoch."
+          },
+          "validUntil": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO instant at microsecond precision; no numeric epoch."
+          },
+          "nextReviewAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO instant at microsecond precision; no numeric epoch."
+          },
+          "authorityRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "evidenceRef": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "applicability": {
+                  "const": "APPLICABLE"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "classificationCode"
+              ],
+              "properties": {
+                "classificationCode": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "classificationCode": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "Reason": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        }
+      },
+      "Classification": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "branchId",
+          "source",
+          "configurationDigest",
+          "createdBy",
+          "createdAt",
+          "status",
+          "version"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "branchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "source": {
+            "$ref": "#/components/schemas/Input"
+          },
+          "configurationDigest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "createdBy": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO instant at microsecond precision; no numeric epoch."
+          },
+          "status": {
+            "enum": [
+              "DRAFT",
+              "APPROVED",
+              "WITHDRAWN"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2
+          }
+        }
+      },
+      "Result": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "version",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "status": {
+            "enum": [
+              "DRAFT",
+              "APPROVED",
+              "WITHDRAWN"
+            ]
+          }
+        }
+      },
+      "Event": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "classificationId",
+          "action",
+          "fromVersion",
+          "toVersion",
+          "actorId",
+          "reason",
+          "occurredAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "classificationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "action": {
+            "enum": [
+              "DRAFTED",
+              "APPROVED",
+              "WITHDRAWN"
+            ]
+          },
+          "fromVersion": {
+            "type": "integer",
+            "minimum": -1,
+            "maximum": 1
+          },
+          "toVersion": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "actorId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO instant at microsecond precision; no numeric epoch."
+          }
+        }
+      },
+      "Page": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "$ref": "#/components/schemas/Classification"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "Inspection": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "classificationId",
+          "classificationVersion",
+          "branchId",
+          "productId",
+          "currentProductVersion",
+          "configurationDigest",
+          "jurisdiction",
+          "applicability",
+          "classificationCode",
+          "requirementsState",
+          "asOf",
+          "validUntil",
+          "scope"
+        ],
+        "properties": {
+          "classificationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "classificationVersion": {
+            "type": "integer",
+            "const": 1
+          },
+          "branchId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "currentProductVersion": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "configurationDigest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "jurisdiction": {
+            "type": "string"
+          },
+          "applicability": {
+            "enum": [
+              "NOT_APPLICABLE",
+              "APPLICABLE"
+            ]
+          },
+          "classificationCode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 64
+          },
+          "requirementsState": {
+            "enum": [
+              "PROFILE_REQUIRED",
+              "NOT_APPLICABLE_REVIEWED"
+            ]
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO instant at microsecond precision; no numeric epoch."
+          },
+          "validUntil": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO instant at microsecond precision; no numeric epoch."
+          },
+          "scope": {
+            "const": "COMPLIANCE_CLASSIFICATION_INSPECTION_ONLY"
+          }
+        }
+      },
+      "Problem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "message",
+          "fieldErrors",
+          "correlationId",
+          "retryable"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {}
+          },
+          "correlationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "retryable": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}

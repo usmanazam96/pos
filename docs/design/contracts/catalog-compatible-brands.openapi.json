@@ -1,0 +1,35 @@
+{
+  "openapi": "3.1.0",
+  "info": { "title": "Installed manufacturer-compatible brand selection", "version": "0.1.0" },
+  "security": [{ "browserSession": [] }],
+  "paths": {
+    "/api/v1/catalog/brands/compatible": {
+      "get": {
+        "operationId": "compatibleBrands",
+        "description": "Live organization catalog.read. No tenant selectors. manufacturerId selects linked plus unlinked brands; omission selects unlinked only. Tenant and compatibility predicates precede pagination. Cursor binds all filters. Read only; see catalog-compatible-brands.md.",
+        "parameters": [
+          { "name": "manufacturerId", "in": "query", "schema": { "type": "string", "format": "uuid" }, "description": "Tenant-local manufacturer; omission means unlinked brands only. Empty is invalid." },
+          { "name": "q", "in": "query", "schema": { "type": "string", "maxLength": 128 }, "description": "Literal display-name substring; wildcard characters are escaped." },
+          { "name": "active", "in": "query", "schema": { "type": "boolean" } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 200, "default": 50 } },
+          { "name": "cursor", "in": "query", "schema": { "type": "string", "maxLength": 1600 } }
+        ],
+        "responses": {
+          "200": { "$ref": "catalog-workspace.openapi.json#/components/responses/MasterPage" },
+          "400": { "$ref": "catalog-workspace.openapi.json#/components/responses/BadRequest" },
+          "401": { "$ref": "catalog-workspace.openapi.json#/components/responses/Unauthorized" },
+          "403": { "$ref": "catalog-workspace.openapi.json#/components/responses/Forbidden" },
+          "404": { "$ref": "catalog-workspace.openapi.json#/components/responses/NotFound" },
+          "409": { "$ref": "catalog-workspace.openapi.json#/components/responses/ContextRequired" },
+          "422": { "$ref": "catalog-workspace.openapi.json#/components/responses/UnprocessableEntity" },
+          "503": { "$ref": "catalog-workspace.openapi.json#/components/responses/Unavailable" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "browserSession": { "type": "apiKey", "in": "cookie", "name": "__Host-pos-session" }
+    }
+  }
+}

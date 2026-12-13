@@ -1,0 +1,33 @@
+# Operator manual receipt and device workspace
+
+[Backend owner](hardware-manual-jobs.md) · [Cash workspace](cash-sale-workspace.md) · [Printing design](../features/hardware-integration/printing.md) · [Status](../../implementation-status.md)
+
+## Installed scope
+
+`/app/hardware` integrates the installed backend owners. Refreshed current access and a selected business/branch are required. Explicit register IDs support bounded device discovery, declared SCANNER/HID_KEYBOARD or RECEIPT_PRINTER/BROWSER_DIALOG registration, permanent codes and terminal withdrawal with a reason. Devices are declared manual targets, not connectivity tests or commissioned models. The existing cash item lookup is unchanged; scanner-route use and persistent scan-event handoff are not added in this slice.
+
+An operator enters a committed invoice ID to discover notRequested/jobs, or an existing job ID for authorized current-state read-back. A failed discovery never implies no original exists. An explicit original request chooses a registered receipt device; backend POS source authorization validates the receipt and original register. No sale post, tender collection, automatic print consumer or implicit job creation is invoked. The cash page offers a separate-tab link; retain the sale tab for its independent cash-command journal. Invoice IDs remain explicit to avoid transporting receipt contents or saved sale commands in URLs.
+
+## Durable hardware commands
+
+A separate sessionStorage journal `pos.hardware.command.v1` persists the exact original key, operation/source/version, payload and user/business/branch scope **before** fetch. It contains no tokens, grants or receipt content. Registration, withdrawal, original request, handoff and explicit copy share one pending slot. Duplicate clicks/new commands are blocked until a known result is read back and acknowledged. Known initial precommit rejections release the slot; network errors, malformed successes and potentially committed responses keep it. Recovery uses only the original identity with fresh current CSRF; a forbidden recovery remains saved. No mount, reload or refresh automatically replays a command.
+
+The hook lives above access refreshes. Another user/business/branch cannot display/replay/acknowledge the saved operation. Late responses remain saved for their original scope. Storage failure/corruption blocks writes; do not clear it to manufacture another command. Same-tab reload/navigation is supported. Closing the tab, clearing browser data, opening another tab/device or manually editing storage is outside this local recovery guarantee; preserve the tab while the outcome is unknown. The backend still owns cross-request idempotency and original/copy uniqueness.
+
+Successful replay results are historical command references. Current device/job GET is required before acknowledgement; it may show withdrawal or handoff beyond the original returned revision. Job/artifact read failures offer GET-only retries without replacing the sale or print command. Source query keys include user/business/branch, authorization epoch and grants; fetching/failed reads hide stale resource/preview values. 401 commands expire the workspace; 403 refreshes current access. Access loss/offline refresh unmounts private output while preserving the journal.
+
+## Manual rendering and uncertain output
+
+Handoff is an explicit command at reviewed job revision 0, recorded before artifact access. It does not open a dialog. The UI shows DELIVERY_UNCERTAIN even after a successful artifact read. A queued job cannot render a protected print receipt. For uncertain originals, explicit copies require acknowledgement and the discovered original's reviewed revision; the server enforces freshness, sequential numbering and target-register compatibility. A copy is its own job, not another invoice.
+
+The protected envelope is validated against the selected job's exact source invoice/register/branch, digest, original/copy linkage, channel/template and copy label. Money/quantity remain exact strings; no client price/tax calculations or current master substitutions occur. A fixed **uncommissioned manual A4 sheet** renderer displays frozen issuer/register, receipt/invoice/operator, time/business date/timezone, product/variant/unit, exact quantities/prices/net/tax/total/tender/change, configured tax treatment/policy, digest and job/original/copy identity. All fields are escaped text inside a sandboxed iframe with a restrictive CSP and no scripts, network resources or arbitrary templates. Long values wrap; this is not a certified fiscal template, thermal profile or measured printer layout.
+
+A separate explicit `Open print dialog once` gesture invokes only that receipt iframe. Before invocation, a scope/job-specific tab-local marker `pos.hardware.dialog.v1` is persisted and checked. Storage failure blocks invocation. An existing/failed/possibly invoked dialog remains marked across same-tab reload; it cannot automatically reopen. Artifact GET, original-command recovery, rendering, page load and iframe load never invoke print. Dialog completion/cancellation never maps to physical success. Another required output uses an explicit numbered copy. The marker limits accidental repeat in this tab; it cannot prevent manual browser printing, copied tabs/storage deletion or external reprints, and supplies no trustworthy physical ACK.
+
+Operators must select A4, actual size, one driver copy and disable browser headers/footers. Browser settings, font/Urdu shaping, clipping, pagination and paper output require headed/physical acceptance on the actual OS/model/driver. No bridge, direct dispatch, media calibration, printer secrets, drawer pulse, device health proof or profile activation is installed. Source authorization cannot remotely erase a preview already delivered to a browser.
+
+## Verification and continuation
+
+Regression coverage exercises transport/source pins, strict money/copy evidence, saved-key reload/current-context recovery, storage failures, original/copy/handoff controls, GET-only retries and no automatic dialog invocation. Actual executed checks are in status. Next core C2: real-owner headed acceptance of this operator journal/receipt workflow, then device profile/commissioning and physical scanner/printer acceptance before C3. Full C2 and production readiness remain unclaimed.
+
+13 December: [bounded headed Chrome evidence](hardware-headed-evidence-2026-12-13.md) now records actual original/copy dialog previews and recovery. The reviewed job query revision is retained across command acknowledgement so a failed artifact GET remains available for explicit retry. Remaining Edge/manual negative and physical commissioning gates are described in that evidence.

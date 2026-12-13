@@ -1,5 +1,7 @@
 # Batch traceability backend design
 
+> **Core-first delivery priority (8 December 2026):** C1 reject unsupported tracking; C4 full traceability before enabling tracked goods. Safety is never polish. See the [approved execution roadmap](../../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 Requirements: [batch traceability](../../../features/batch-traceability/README.md). Inherits [shared architecture](../../architecture.md). Here a batch means a physical lot, not an Excel import execution.
 
 ## Boundary and application services

@@ -1,5 +1,7 @@
 # Owner mobile app
 
+> **Core-first delivery priority (8 December 2026):** E1 after operational owners; reuse scoped core APIs. See the [approved execution roadmap](../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 ## Scope and boundaries
 Offer store owners a read-focused, multi-store view of sales, cash position, stock alerts and approvals backed by ERP APIs. This is not a second checkout or ledger: the server remains authoritative for totals, authorization and mutations. Define a capability-based approval endpoint only for workflows explicitly supported by the ERP; no direct database access from the app.
 

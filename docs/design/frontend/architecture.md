@@ -1,5 +1,7 @@
 # Shared frontend architecture
 
+Delivery follows the [core-first roadmap](../../core-first-roadmap.md): enough UI to exercise authoritative core operations first, optional enhancements next, polishing last. Essential accessibility, keyboard/scan input, validation, visibility and command recovery remain core requirements. Do not use small browse/display improvements as substitutes for backend business milestones.
+
 [Frontend index](README.md) · [Interaction patterns](interaction-patterns.md) · [Backend architecture](../architecture.md) · [Contract catalog](../contracts/README.md)
 
 ## Status and technology decision

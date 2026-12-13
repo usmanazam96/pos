@@ -1,5 +1,7 @@
 # Product presentation, receipt names and stock highlighting
 
+> **Core-first delivery priority (8 December 2026):** C2 receipt identity and essential blocked/shortage cues; P1 decorative presentation. See the [approved execution roadmap](../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 ## Scope
 Configure product-level customer receipt names and reusable visual markers such as Precious, High value, Fragile or Special handling. Precious is a merchant-defined marker, not a new stock type or an automatic valuation rule. POS and inventory visibility are independently selectable. Presentation never removes transaction lines, changes amounts, hides stock movements or replaces regulatory controls.
 

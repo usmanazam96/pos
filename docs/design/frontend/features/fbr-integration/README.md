@@ -1,5 +1,7 @@
 # Fiscal/FBR integration — frontend design
 
+> **Core-first delivery priority (8 December 2026):** Mandatory before legally required trading after verified applicability; otherwise conditional/disabled. See the [approved execution roadmap](../../../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 [Requirements](../../../../features/fbr-integration/README.md) · [Backend](../../../features/fbr-integration/README.md) · [Architecture](../../architecture.md) · [Interaction patterns](../../interaction-patterns.md)
 
 ## Scope and navigation

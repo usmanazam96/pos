@@ -1,5 +1,7 @@
 # Feature cross-validation and international benchmark review
 
+**Current execution priority:** the [core-first roadmap](core-first-roadmap.md), approved 8 December, sequences all 33 areas into core operations, optional enhancements and final polish. This document remains a historical scope/benchmark review; current installed behavior and verification are in [implementation status](implementation-status.md), not inferred from this review's original runtime description.
+
 Review date: 2026-09-30. Documented scope: **33 features** across requirements, backend and frontend designs, shared search/shortcuts/printing, API contracts and pilot gates. The prior 32-feature review is extended here with general settings and explicit access-matrix decisions; this update is not a new full runtime audit. This assesses **documented coverage and consistency**, not running software, legal compliance, certification or verified Abuzar parity. The project remains a design baseline over a Java skeleton.
 
 ## Accepted review actions and traceability

@@ -1,8 +1,23 @@
 # General settings and configuration
 
+11 December authoritative context: [reviewed branch jurisdiction/currency](../../design/contracts/branch-context.md) now has immutable timezone-backed source capture, independent approval, review deadlines, withdrawal and fresh exact-match facts. Currency remains explicitly PKR/2 under the current ledger contract. Tax/compliance adapters and catalog activation remain fail-closed; context approval does not relink existing sources or confer trading authority. See implementation status for actual verification.
+
+
+
+11 December applicability owner: [explicit product/branch tax assignments](../../design/contracts/tax-assignments.md) now support immutable catalog/policy capture, independent approval, terminal withdrawal and live advisory inspection with atomic evidence/recovery. Both production readiness bindings still deny; compliance, authoritative branch context and positive activation integration remain pending. Verification is recorded in implementation status.
+
+
+
+Installed tax configuration is owned by the [generic tax policy workflow](../../design/contracts/tax-policies.md): immutable sources, independent approval and suspension. General settings cannot bypass that owner; explicit branch/product assignments are now installed as linked above; authoritative context and positive tax/compliance readiness remain pending.
+
+
+> **Core-first delivery priority (8 December 2026):** C1-C6 owner-backed operational policies/configuration; P1 preference richness. See the [approved execution roadmap](../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 [Feature index](../../README.md) · [Backend design](../../design/features/general-settings/README.md) · [Frontend design](../../design/frontend/features/general-settings/README.md)
 
 ## Scope and ownership
+
+Installed bounded subset: [initial branch timezone](../../design/contracts/operational-branch-setup.md) through strict create/read endpoints, live regional permission and immutable version-0 records. No default timezone, edit workflow, general settings UI or financial/regional production acceptance is implied.
 
 Phase 1 provides Administration → Settings for business defaults, regional presentation, invoice output and authorized personal preferences. Later modules expose their settings only when enabled and ready. This is a documented design, not implemented functionality. Spring Security protects all reads and writes through the existing identity service; a Settings page is not a second permission system.
 

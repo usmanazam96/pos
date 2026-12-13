@@ -1,5 +1,7 @@
 # Product availability and replenishment
 
+> **Core-first delivery priority (8 December 2026):** C1/C2 eligible availability; C4 reviewed shortages/reorder inputs; E1 automation and reservations before channels. See the [approved execution roadmap](../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 ## Need and rollout
 Essential Phase 1: explain whether an item can actually be sold, show branch-local shortages and prepare reviewed reorder suggestions. Conditional: shared reservations for confirmed orders when online/wholesale fulfillment is enabled. Defer probabilistic forecasts and automatic purchasing until reliable demand and supplier history exist. Catalog active status, supplier coverage and warehouse availability are different concepts.
 

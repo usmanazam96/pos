@@ -1,5 +1,7 @@
 # Supplier-specific order planning from sales and stock targets
 
+> **Core-first delivery priority (8 December 2026):** C4 manual reviewed demand; E1 history/threshold planning after reliable stock and sales. See the [approved execution roadmap](../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 ## Scope and ownership
 Phase 1: select a specific supplier and prepare a reviewed purchase order using past-month sales, minimum/target stock thresholds, or an explicitly required quantity. This is an explainable calculation, not the deferred AI forecasting feature. [Availability/replenishment](../availability-replenishment/README.md) owns stock definitions, [supplier sourcing](../supplier-sourcing/README.md) owns catalog eligibility and demand allocations, and [purchasing](../purchase-management/README.md) owns PO approval, issue and receipt. Planning never posts stock or payables and never sends an order automatically.
 

@@ -1,5 +1,7 @@
 # Purchase Management
 
+> **Core-first delivery priority (8 December 2026):** C4 procurement, partial receipts, invoice/return/AP ownership; E1 extra automation. See the [approved execution roadmap](../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 ## Scope
 Supplier master, purchase requisitions/orders, goods receipts, supplier returns and invoice matching for Pakistani retail/wholesale merchants. Inventory owns balances and movements; purchasing owns supplier documents and payable-facing events. Phase 1 uses PKR; foreign purchases remain disabled until multi-currency accounting and captured exchange-rate rules are implemented together.
 

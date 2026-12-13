@@ -1,5 +1,7 @@
 # Sales orders and fulfillment — backend design
 
+> **Core-first delivery priority (8 December 2026):** E1 after POS/inventory/AR/AP owners and reservation/eligibility gates. See the [approved execution roadmap](../../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 [Requirements](../../../features/sales-order-fulfillment/README.md) · [Frontend](../../frontend/features/sales-order-fulfillment/README.md) · [Architecture](../../architecture.md)
 
 ## Ownership and components

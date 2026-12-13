@@ -1,5 +1,7 @@
 # Audit and security — backend design
 
+> **Core-first delivery priority (8 December 2026):** Every core boundary and C6 operational evidence; continuous mandatory controls. See the [approved execution roadmap](../../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 ## Purpose and architecture
 - Proposed shared enforcement design; see [requirements](../../../features/audit-security/README.md) and [shared architecture](../../architecture.md).
 - Runtime follows the shared architecture baseline for Java and Spring versions; Spring Boot modular monolith, PostgreSQL and Flyway; security is an enforcement module, not a replacement financial ledger.

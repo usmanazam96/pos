@@ -1,5 +1,7 @@
 # Hardware integration frontend design
 
+> **Core-first delivery priority (8 December 2026):** C2 minimum scan/receipt path, C6 commissioning; P1 extra layouts/convenience. See the [approved execution roadmap](../../../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 [Requirements](../../../../features/hardware-integration/README.md) · [Backend](../../../features/hardware-integration/README.md)
 [Architecture](../../architecture.md) · [Interaction patterns](../../interaction-patterns.md)
 

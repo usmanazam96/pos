@@ -1,5 +1,7 @@
 # Online store integration — backend design
 
+> **Core-first delivery priority (8 December 2026):** E2 after core owners, reservations, settlement and external-retry gates. See the [approved execution roadmap](../../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 ## Scope, baseline and activation prerequisites
 - Proposed backend design for [requirements](../../../features/online-store-integration/README.md), aligned with [shared architecture](../../architecture.md).
 - Runtime follows the shared architecture baseline for Java and Spring versions; Spring Boot modular monolith, PostgreSQL and Flyway; external storefronts are channels, not stock, payment or accounting authorities.

@@ -1,5 +1,7 @@
 # Multi-branch operations — frontend design
 
+> **Core-first delivery priority (8 December 2026):** Branch isolation from C1; E1 dispatch/in-transit/receipt transfers and consolidation. See the [approved execution roadmap](../../../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 [Architecture](../../architecture.md) · [Interaction patterns](../../interaction-patterns.md) · [Requirements](../../../../features/multi-branch/README.md) · [Backend contract](../../../features/multi-branch/README.md)
 
 ## Boundary and baseline

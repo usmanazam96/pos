@@ -4,6 +4,7 @@ import com.pos.access.application.BrowserSessionService;
 import com.pos.access.application.BrowserSessionService.BranchOption;
 import com.pos.access.application.BrowserSessionService.SessionValidation;
 import com.pos.access.application.CredentialAuthenticationService;
+import com.pos.platform.audit.AuditRecorder.AuditUnavailableException;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -156,6 +157,8 @@ public class BrowserSessionController {
       return problem(403, "FORBIDDEN", "The requested context is not available");
     } catch (BrowserSessionService.SessionRotatedException exception) {
       return problem(409, "SESSION_ROTATED", "The session has already been rotated");
+    } catch (AuditUnavailableException exception) {
+      return problem(503, "AUDIT_UNAVAILABLE", "The context change could not be recorded");
     }
   }
 
@@ -244,6 +247,7 @@ public class BrowserSessionController {
   private static ResponseEntity<ProblemResponse> problem(int status, String code, String title) {
     return ResponseEntity.status(status)
         .cacheControl(CacheControl.noStore())
+        .contentType(org.springframework.http.MediaType.APPLICATION_PROBLEM_JSON)
         .body(new ProblemResponse(status, code, title));
   }
 
@@ -310,7 +314,12 @@ public class BrowserSessionController {
       String csrfToken) {
   }
 
-  public record ProblemResponse(int status, String code, String title) {
+  public record ProblemResponse(String type, int status, String code, String title, UUID correlationId) {
+
+    public ProblemResponse(int status, String code, String title) {
+      this("urn:retail:error:" + code.toLowerCase(java.util.Locale.ROOT).replace('_', '-'),
+          status, code, title, UUID.randomUUID());
+    }
   }
 
   private static ContextResponse contextResponse(

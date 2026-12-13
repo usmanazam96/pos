@@ -1,5 +1,7 @@
 # Customer management — backend implementation design
 
+> **Core-first delivery priority (8 December 2026):** C2 minimal walk-in treatment; C5 customer accounts; E1 loyalty/marketing. See the [approved execution roadmap](../../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 [Requirements](../../../features/customer-management/README.md) · [Shared architecture](../../architecture.md)
 
 ## Review contract completion

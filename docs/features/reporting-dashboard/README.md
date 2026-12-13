@@ -1,5 +1,7 @@
 # Reporting dashboard
 
+> **Core-first delivery priority (8 December 2026):** C3 cash/sales, C4/C5 stock/party reconciliation, C6 operational reports; P1 rich dashboards. See the [approved execution roadmap](../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 ## Scope and workflows
 
 Deliver a read-only operational dashboard for a generic Pakistan POS in PKR, starting with daily sales/tenders/returns, then inventory and branch comparison, then accounting and HR aggregates where upstream modules exist. Do not invent metrics from unavailable modules. Users choose business-date range, authorized branches, register and optional category/product filters; dashboard cards drill into permission-checked source records. CSV exports use the same filters, definitions and security as the screen. Display last-refresh time and source completeness; a stale or partial view must never masquerade as final financials.

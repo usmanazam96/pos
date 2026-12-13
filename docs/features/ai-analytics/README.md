@@ -1,5 +1,7 @@
 # AI analytics
 
+> **Core-first delivery priority (8 December 2026):** E2 after reliable audited operational history; no prerequisite for core posting. See the [approved execution roadmap](../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 ## Scope and boundaries
 Offer decision support for stock demand, anomalous transactions and sales trends using authorized ERP data. Predictions are advisory, never automatic stock, price, payment or tax mutations. Start with explainable baselines and explicit evaluation against them; do not label a feature as accurate without measured results for local stores and seasonal patterns.
 

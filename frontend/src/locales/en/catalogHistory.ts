@@ -1,0 +1,21 @@
+export const historyText = {
+  open: 'Review changes', close: 'Hide changes', revision: 'revision',
+  caption: 'Recorded before and after values', field: 'Field', before: 'Before', after: 'After',
+  actor: 'Actor reference', referenceOnly: 'Reference only; no user profile is loaded.',
+  revisionRange: 'Revision change', created: 'New record', reason: 'Recorded reason',
+  noReason: 'No reason was recorded.', noChanges: 'No field changes were returned.', empty: 'No history entries were returned.',
+  notSet: 'Not set (null)', notRecorded: 'Not recorded', changed: 'Changed fields',
+  recorded: 'These are recorded values from this event. Current settings may differ.',
+  offline: 'History is hidden while this device is offline.', retry: 'Retry product history',
+  restart: 'Restart at the first history page',
+  fields: {
+    id: 'Record ID', version: 'Revision', names: 'Names', name: 'Name', code: 'Code', active: 'Active status',
+    status: 'Status', type: 'Product type', description: 'Description', categoryId: 'Category',
+    manufacturerId: 'Manufacturer', brandId: 'Brand', parentId: 'Parent category', pathIds: 'Category path',
+    dimension: 'Dimension', precision: 'Decimal precision', fractionalAllowed: 'Fractional quantities',
+    productId: 'Product', variantId: 'Variant', variant: 'Variant', attributes: 'Variant attributes',
+    baseUnitId: 'Base unit', unitMapping: 'Unit mapping', trackingPolicy: 'Tracking policy',
+    packHierarchy: 'Pack relationships', searchAliases: 'Search aliases', details: 'Descriptive details',
+    inventoryPolicy: 'Inventory policy', barcodeAssignment: 'Barcode assignment', barcodeRetirement: 'Barcode retirement',
+  } as Record<string, string>,
+}

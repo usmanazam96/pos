@@ -1,11 +1,17 @@
 package com.pos.access.application;
 
+import com.pos.platform.audit.AuditRecorder;
+import com.pos.platform.audit.AuditRecorder.ContextSelection;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.Base64;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -29,22 +35,26 @@ public class BrowserSessionService {
   private final Clock clock;
   private final JdbcClient jdbcClient;
   private final AccessPolicyService accessPolicyService;
+  private final AuditRecorder auditRecorder;
   private final Map<String, StoredPreSession> preSessions = new ConcurrentHashMap<>();
 
   @Autowired
-  public BrowserSessionService(JdbcClient jdbcClient, AccessPolicyService accessPolicyService) {
-    this(new SecureRandom(), Clock.systemUTC(), jdbcClient, accessPolicyService);
+  public BrowserSessionService(
+      JdbcClient jdbcClient, AccessPolicyService accessPolicyService, AuditRecorder auditRecorder) {
+    this(new SecureRandom(), Clock.systemUTC(), jdbcClient, accessPolicyService, auditRecorder);
   }
 
   BrowserSessionService(
       SecureRandom secureRandom,
       Clock clock,
       JdbcClient jdbcClient,
-      AccessPolicyService accessPolicyService) {
+      AccessPolicyService accessPolicyService,
+      AuditRecorder auditRecorder) {
     this.secureRandom = secureRandom;
     this.clock = clock;
     this.jdbcClient = jdbcClient;
     this.accessPolicyService = accessPolicyService;
+    this.auditRecorder = auditRecorder;
   }
 
   public PreSession createPreSession() {
@@ -89,7 +99,8 @@ public class BrowserSessionService {
               (session_id_digest, user_id, csrf_token_digest, created_at, idle_expires_at, absolute_expires_at)
             values (?, ?, ?, ?, ?, ?)
             """)
-        .params(digest(sessionId), user.id(), digest(csrfToken), now, idleExpiresAt, absoluteExpiresAt)
+        .params(digest(sessionId), user.id(), digest(csrfToken), now.atOffset(ZoneOffset.UTC),
+            idleExpiresAt.atOffset(ZoneOffset.UTC), absoluteExpiresAt.atOffset(ZoneOffset.UTC))
         .update();
     return new AuthenticatedSession(sessionId, csrfToken, idleExpiresAt, absoluteExpiresAt);
   }
@@ -116,9 +127,9 @@ public class BrowserSessionService {
             resultSet.getObject("user_id", UUID.class),
             resultSet.getString("display_name"),
             resultSet.getBoolean("enabled"),
-            resultSet.getObject("idle_expires_at", Instant.class),
-            resultSet.getObject("absolute_expires_at", Instant.class),
-            resultSet.getObject("rotated_at", Instant.class),
+            readInstant(resultSet, "idle_expires_at"),
+            readInstant(resultSet, "absolute_expires_at"),
+            readInstant(resultSet, "rotated_at"),
             resultSet.getObject("business_id", UUID.class),
             resultSet.getObject("active_branch_id", UUID.class),
             resultSet.getLong("authorization_epoch"),
@@ -209,9 +220,9 @@ public class BrowserSessionService {
         .param(digest(sessionId))
         .query((resultSet, _) -> new StoredSessionValidation(
             resultSet.getString("csrf_token_digest"),
-            resultSet.getObject("idle_expires_at", Instant.class),
-            resultSet.getObject("absolute_expires_at", Instant.class),
-            resultSet.getObject("rotated_at", Instant.class),
+            readInstant(resultSet, "idle_expires_at"),
+            readInstant(resultSet, "absolute_expires_at"),
+            readInstant(resultSet, "rotated_at"),
             resultSet.getBoolean("enabled"),
             resultSet.getObject("business_id", UUID.class),
             resultSet.getLong("authorization_epoch"),
@@ -256,7 +267,7 @@ public class BrowserSessionService {
         .query((resultSet, _) -> new RotationSource(
             resultSet.getObject("user_id", UUID.class),
             resultSet.getString("display_name"),
-            resultSet.getObject("absolute_expires_at", Instant.class),
+            readInstant(resultSet, "absolute_expires_at"),
             resultSet.getObject("business_id", UUID.class),
             resultSet.getObject("active_branch_id", UUID.class),
             resultSet.getLong("authorization_epoch")))
@@ -267,7 +278,7 @@ public class BrowserSessionService {
             update browser_session set rotated_at = ?
             where session_id_digest = ? and rotated_at is null
             """)
-        .params(now, sessionIdDigest)
+        .params(now.atOffset(ZoneOffset.UTC), sessionIdDigest)
         .update();
     if (updated != 1) {
       throw new SessionRotatedException();
@@ -285,8 +296,8 @@ public class BrowserSessionService {
                absolute_expires_at, business_id, active_branch_id, authorization_epoch)
             values (?, ?, ?, ?, ?, ?, ?, ?, ?)
             """)
-        .params(digest(newSessionId), current.userId(), digest(newCsrfToken), now,
-            idleExpiresAt, current.absoluteExpiresAt(), current.businessId(),
+        .params(digest(newSessionId), current.userId(), digest(newCsrfToken), now.atOffset(ZoneOffset.UTC),
+            idleExpiresAt.atOffset(ZoneOffset.UTC), current.absoluteExpiresAt().atOffset(ZoneOffset.UTC), current.businessId(),
             current.activeBranchId(), current.authorizationEpoch())
         .update();
     return new RotatedSession(
@@ -311,7 +322,7 @@ public class BrowserSessionService {
         .query((resultSet, _) -> new ContextSwitchSource(
             resultSet.getObject("user_id", UUID.class),
             resultSet.getString("display_name"),
-            resultSet.getObject("absolute_expires_at", Instant.class),
+            readInstant(resultSet, "absolute_expires_at"),
             resultSet.getLong("authorization_epoch")))
         .optional()
         .orElseThrow(SessionRotatedException::new);
@@ -326,7 +337,7 @@ public class BrowserSessionService {
             update browser_session set rotated_at = ?
             where session_id_digest = ? and rotated_at is null
             """)
-        .params(now, sessionIdDigest)
+        .params(now.atOffset(ZoneOffset.UTC), sessionIdDigest)
         .update();
     if (updated != 1) {
       throw new SessionRotatedException();
@@ -343,10 +354,12 @@ public class BrowserSessionService {
                absolute_expires_at, business_id, active_branch_id, authorization_epoch)
             values (?, ?, ?, ?, ?, ?, ?, ?, ?)
             """)
-        .params(digest(newSessionId), current.userId(), digest(newCsrfToken), now,
-            idleExpiresAt, current.absoluteExpiresAt(), businessId, branchId,
+        .params(digest(newSessionId), current.userId(), digest(newCsrfToken), now.atOffset(ZoneOffset.UTC),
+            idleExpiresAt.atOffset(ZoneOffset.UTC), current.absoluteExpiresAt().atOffset(ZoneOffset.UTC), businessId, branchId,
             authorizationEpoch)
         .update();
+    auditRecorder.appendContextSelection(new ContextSelection(
+        businessId, branchId, current.userId(), authorizationEpoch, UUID.randomUUID()));
     return new RotatedSession(
         newSessionId, current.userId(), current.displayName(), newCsrfToken,
         idleExpiresAt, current.absoluteExpiresAt(), businessId, branchId,
@@ -399,6 +412,11 @@ public class BrowserSessionService {
           .param(digest(sessionId))
           .update();
     }
+  }
+
+  private static Instant readInstant(ResultSet resultSet, String column) throws SQLException {
+    var value = resultSet.getObject(column, OffsetDateTime.class);
+    return value == null ? null : value.toInstant();
   }
 
   private static String sessionCsrfToken(String sessionId) {

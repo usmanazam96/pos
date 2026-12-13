@@ -1,5 +1,9 @@
 # Hardware integration
 
+Installed bounded owner: [device profile and independent commissioning-evidence review](../../design/contracts/device-profile-reviews.md). This records operator evidence for fixed manual presets; runtime bindings, operator commissioning UI and physical acceptance remain separate. See status for actual verification.
+
+> **Core-first delivery priority (8 December 2026):** C2 minimum scan/receipt path, C6 commissioning; P1 extra layouts/convenience. See the [approved execution roadmap](../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 ## Scope and boundaries
 Provide a device-adapter layer for Pakistan retail checkout: receipt printers, barcode scanners, cash drawers and, where deployed, weighing scales and customer displays. Support USB, Bluetooth and network connections only through explicitly configured adapters; no checkout logic should depend on a vendor SDK. Payment terminals are out of scope unless a separately approved payment integration supplies an adapter. Device failure must not change inventory or payment state.
 

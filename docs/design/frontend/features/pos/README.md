@@ -1,5 +1,7 @@
 # POS frontend design
 
+> **Core-first delivery priority (8 December 2026):** C2 cash sale; C3 returns/cash control; C5 credit integration; P1 extra counter convenience. See the [approved execution roadmap](../../../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 [Requirements](../../../../features/pos/README.md) · [Backend](../../../features/pos/README.md)
 [Architecture](../../architecture.md) · [Interaction patterns](../../interaction-patterns.md)
 

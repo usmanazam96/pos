@@ -1,0 +1,17 @@
+export const masterStatusText = {
+  title: 'Master status',
+  notice: 'Change only this master record. Related products, child categories and brands keep their own status. Product activation, stock and historical conversions are unchanged.',
+  reviewed: 'Reviewed status',
+  active: 'Active',
+  inactive: 'Inactive',
+  target: 'New master status',
+  reason: 'Status change reason',
+  save: 'Save master status',
+  command: 'Change master status',
+  reload: 'Reload status for review',
+  accepted: 'Status change accepted.',
+  reloadFailed: 'The latest status could not be loaded. Your reviewed status and entered values are preserved.',
+  required: 'Enter a reason of 1 to 500 characters.',
+  unchanged: 'Choose a status different from the reviewed status.',
+  discard: 'Discard unsaved master status changes?',
+}

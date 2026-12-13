@@ -8,6 +8,8 @@ Provide one authorized discovery surface for critical domain commands without cr
 
 Every financial, stock, reservation, approval, import-post, bulk allocation, privacy-destructive, restore-cutover and externally dispatched command must adopt this contract before its UI ships. Ordinary versioned master edits can recover by reading the resource revision. Each owner registers an allowlisted operation type and permission resolver; unrecognized types are rejected.
 
+Implementation status: an internal DB-only `LocalCommandExecutor` now supports atomic successful receipts, input binding and owner-authorized replay of minimal result references. It has no installed command producer or HTTP route and does not implement operation registration, source-action guards, external workflows or discovery below. See [backend status](../../../backend/README.md#local-command-idempotency-foundation) for limitations; this primitive alone does not satisfy the critical-command release gate.
+
 ## Persistence and API
 
 `operation_attempt`: `id`, `tenant_id`, `branch_id?`, `actor_id`, `operation_type`, `source_type`, `source_id`, `source_version`, `state`, `command_key`, `payload_hash?`, `domain_receipt_id?`, `provider_reference?` (protected), `result_type/id/version?`, `safe_error_code?`, `created_at`, `updated_at`, `next_check_at?`, `version`. UUID source/attempt identifiers are not authorization. Unique `(tenant_id,operation_type,command_key)`; enforce an owner-defined active source/action uniqueness guard to prevent two fresh keys posting the same reviewed revision. Domain uniqueness still protects source postings after retention cleanup.

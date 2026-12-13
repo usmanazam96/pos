@@ -1,5 +1,7 @@
 # Credit Management
 
+> **Core-first delivery priority (8 December 2026):** C5 authorized credit, AR, collections, allocations and statements. See the [approved execution roadmap](../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 ## Scope
 Customer receivables for approved on-account retail/wholesale sales: limits, terms, collections, adjustments, aging and statements. Not a lending product; no interest or finance charges unless separately specified and approved. POS owns invoice creation, customer module owns identity, and accounting integration owns general-ledger posting where available.
 

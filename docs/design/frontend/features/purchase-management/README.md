@@ -1,5 +1,7 @@
 # Purchase management — frontend design
 
+> **Core-first delivery priority (8 December 2026):** C4 procurement, partial receipts, invoice/return/AP ownership; E1 extra automation. See the [approved execution roadmap](../../../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 [Architecture](../../architecture.md) · [Interaction patterns](../../interaction-patterns.md) · [Requirements](../../../../features/purchase-management/README.md) · [Backend contract](../../../features/purchase-management/README.md)
 
 ## Boundary and implementation baseline

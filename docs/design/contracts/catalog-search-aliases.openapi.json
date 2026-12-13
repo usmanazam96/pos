@@ -1,0 +1,280 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Installed draft product search aliases",
+    "version": "0.1.0",
+    "description": "Maintained English, Urdu and Roman Urdu exact/prefix names. Draft configuration only."
+  },
+  "security": [
+    {
+      "browserSession": []
+    }
+  ],
+  "paths": {
+    "/api/v1/catalog/products/{id}/search-aliases": {
+      "get": {
+        "operationId": "aliases",
+        "description": "No query parameters. See catalog-search-aliases.md for normalization, permissions, atomicity and replay semantics.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current aliases",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Vary": {
+                "schema": {
+                  "const": "Cookie"
+                }
+              },
+              "ETag": {
+                "description": "Strong quoted parent product revision",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^\"[0-9]+\"$"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductSearchAliases"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/Conflict"
+          },
+          "503": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/Unavailable"
+          }
+        }
+      },
+      "put": {
+        "operationId": "replaceAliases",
+        "description": "No query parameters. See catalog-search-aliases.md for normalization, permissions, atomicity and replay semantics.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Original accepted parent result",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              },
+              "Vary": {
+                "schema": {
+                  "const": "Cookie"
+                }
+              },
+              "ETag": {
+                "description": "Strong quoted parent product revision",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^\"[0-9]+\"$"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "catalog-workspace.openapi.json#/components/schemas/MutationResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/Conflict"
+          },
+          "412": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/PreconditionFailed"
+          },
+          "422": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/UnprocessableEntity"
+          },
+          "428": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/PreconditionRequired"
+          },
+          "503": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/Unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchAliasesInput"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "browserSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "__Host-pos-session",
+        "description": "Opaque authenticated browser session cookie (Secure, HttpOnly, SameSite=Lax, Path=/, no Domain). Use browser credentials on same-origin HTTPS requests. It is not a bearer token, and a cookie without an authorized business context does not grant catalog access."
+      }
+    },
+    "schemas": {
+      "SearchAlias": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "locale",
+          "text"
+        ],
+        "properties": {
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "ur",
+              "ur-Latn"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        }
+      },
+      "SearchAliasesInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "reason"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/components/schemas/SearchAlias"
+            }
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        }
+      },
+      "ProductSearchAliases": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "productId",
+          "version",
+          "items"
+        ],
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "items": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/components/schemas/SearchAlias"
+            }
+          }
+        }
+      }
+    }
+  }
+}

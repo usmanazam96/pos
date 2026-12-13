@@ -1,5 +1,7 @@
 # Owner mobile app — backend design
 
+> **Core-first delivery priority (8 December 2026):** E1 after operational owners; reuse scoped core APIs. See the [approved execution roadmap](../../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 ## Status and architecture
 - Proposed read-focused backend; [requirements](../../../features/owner-mobile-app/README.md) and [shared architecture](../../architecture.md) define the boundaries.
 - Runtime follows the shared architecture baseline for Java and Spring versions; Spring Boot modular monolith, PostgreSQL and Flyway; `ownerapp` is an API facade, not another checkout, ledger or approval authority.

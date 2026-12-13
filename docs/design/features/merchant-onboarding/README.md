@@ -1,5 +1,7 @@
 # Merchant onboarding — backend design
 
+> **Core-first delivery priority (8 December 2026):** Prerequisites from C1; C6 reconciled openings/checklist/go-live; P1 wizard convenience. See the [approved execution roadmap](../../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 [Requirements](../../../features/merchant-onboarding/README.md) · [Frontend](../../frontend/features/merchant-onboarding/README.md) · [Architecture](../../architecture.md)
 
 ## Phase-1 boundary

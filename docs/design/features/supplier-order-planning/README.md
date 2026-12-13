@@ -1,5 +1,7 @@
 # Supplier order planning backend design
 
+> **Core-first delivery priority (8 December 2026):** C4 manual reviewed demand; E1 history/threshold planning after reliable stock and sales. See the [approved execution roadmap](../../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 Requirements: [supplier order planning](../../../features/supplier-order-planning/README.md). Inherits [shared architecture](../../architecture.md) and uses [sourcing demand ownership](../supplier-sourcing/README.md).
 
 ## Review contract completion

@@ -1,16 +1,98 @@
 # Pricing and promotions
 
+> **Core-first delivery priority (8 December 2026):** C1/C2 base pricing and required basic discount/tax snapshots; E1 advanced campaigns; P1 screen refinements. See the [approved execution roadmap](../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
+[Schedule/simulation links](../../design/contracts/pricing-schedule-basket-links.md) now connect verified schedule references to basket entry and captured price IDs to independent inspection. These do not copy authoritative prices or recalculate saved previews. Verification awaits the current batch boundary.
+
+The completed rule-browser batch passes all 359 frontend tests across 41 files and the production build on 8 December, superseding earlier pending/baseline notes below. Browser/device acceptance remains separate.
+
+Returned rules now offer [variant-scope inspection and UUID filtering](../../design/contracts/pricing-rule-variant-scope.md), displaying configuration without variant-name lookups, commands or eligibility decisions.
+
+Returned draft rules now offer [priority ordering and stacking-group filtering](../../design/contracts/pricing-rule-organization.md). These controls review stored configuration and do not infer eligibility. Verification awaits the current batch boundary.
+
+The completed schedule batch passes all 355 frontend tests across 41 files and the production build on 8 December, superseding earlier pending/baseline notes below. Browser/device acceptance remains separate.
+
+Returned schedules now support [chronological ordering and explicit timestamp containment](../../design/contracts/price-schedule-chronology.md). These local controls make no requests and do not choose authoritative selling prices.
+
+Schedule creation now includes [exact nonnegative-price and UUID-reference checks](../../design/contracts/price-schedule-input-validation.md) before commands. Zero prices remain supported, and the server retains ownership/eligibility authority. Verification awaits the current batch boundary.
+
+The completed rule-editor batch passes all 348 frontend tests across 39 files and the production build on 8 December, superseding earlier pending/baseline notes below. Browser/device acceptance remains separate.
+
+Draft-rule forms now provide [numeric and variant-scope validation](../../design/contracts/pricing-rule-validation.md), matching existing percentage/precision/priority and UUID list limits before commands. The server retains domain/ownership authority.
+
+Managers can now [copy a saved rule into a new disabled draft or clear the create form](../../design/contracts/pricing-rule-copy-reset.md). Copying makes no write and leaves the source unchanged. Verification is pending the current batch boundary.
+
+The completed history batch passes all 341 frontend tests across 38 files and the production build on 8 December, superseding earlier pending/baseline notes below. Browser/device acceptance remains separate.
+
+[History ordering and review stepping](../../design/contracts/pricing-rule-history-order.md) now operate locally within the authorized returned history. Newest returned does not guarantee latest stored revision, and neighbouring matches may skip revision numbers.
+
+History review now supports [search and comparison with an earlier returned revision](../../design/contracts/pricing-rule-history-navigation.md). This reviews recorded configuration only, without restoring/publishing rules. Verification is pending the current batch boundary.
+
+The completed four-feature snapshot-review batch verifies 337 frontend tests across full/corrected-focused runs and a passing production build on 8 December. Earlier pending/baseline notes below are superseded; exact outcomes are recorded in implementation status.
+
+Saved previews now show [device-clock expiry and captured source context](../../design/contracts/pricing-snapshot-context.md). Timing remains advisory and source references are recorded facts, not current-source verification.
+
+[Snapshot review controls](../../design/contracts/pricing-snapshot-review.md) now support searching/paging recorded lines and reviewing captured rule revisions. Filtered rows do not change snapshot totals. Verification awaits the next batch boundary.
+
+The simulator now offers [undo removal and bulk empty-line cleanup](../../design/contracts/pricing-basket-removal.md), preserving entered values and at least one basket line. These local tools issue no business command.
+
+Simulator inputs now support [line ordering](../../design/contracts/pricing-basket-order.md). Moves affect only local input order until explicit save and preserve original command recovery. Verification is pending feature three of the current batch.
+
+The simulator now provides [inline input validation](../../design/contracts/pricing-basket-validation.md) for UUID references and exact positive-decimal quantity format. Backend eligibility and ownership checks remain authoritative. Verification is pending feature three of the new batch.
+
+The inspected-value/interval/timezone batch passes all 326 frontend tests and the production build on 8 December, superseding earlier pending/baseline notes below. Browser/device acceptance remains separate.
+
+Schedule creation supports [UTC or browser-local date interpretation](../../design/contracts/price-schedule-timezone.md), with explicit help, UTC review and unchanged server overlap authority.
+
+The schedule form now provides [interval validation and UTC review](../../design/contracts/price-schedule-period.md). Open ends remain supported; the server still validates overlap and eligibility. Verification is pending feature three of the current batch.
+
+Catalog managers can [start a new schedule from inspected values](../../design/contracts/price-schedule-copy.md). Copying fills local inputs only, leaves dates blank and never updates the stored record. Verification is pending feature three of the new batch.
+
+The completed schedule batch passes all 318 frontend tests and the production build on 8 December, superseding earlier pending/baseline notes below. Browser/device acceptance remains separate.
+
+[Clear schedule form](../../design/contracts/price-schedule-reset.md) now resets local create inputs after dirty confirmation. It never deletes schedules and is blocked during unresolved commands.
+
+The schedule-create form now has [unsaved-edit protection](../../design/contracts/price-schedule-unsaved.md), command-time field locks and captured confirmed-save baselines. Existing permissions and owner commands remain unchanged. Verification is pending feature three of the current batch.
+
+Stored schedules now have [local ID/scope/tax filters and paging](../../design/contracts/price-schedule-filtering.md) over the existing authorized window. These controls do not choose an effective selling price. Verification is pending feature three of the new batch.
+
+[Unsaved simulation protection](../../design/contracts/pricing-basket-unsaved.md) warns before header departure or browser unload and distinguishes changed basket inputs from saved snapshot amounts. Confirmed-save recovery advances the baseline; saved-preview reads do not.
+
+The completed simulator batch passes all 311 frontend tests and the production build on 8 December; this supersedes earlier deferred verification notes below. Browser/device acceptance remains separate.
+
+[Start new basket](../../design/contracts/pricing-new-basket.md) resets a simulator scenario after confirmation while preserving saved snapshots. It issues no business command and remains blocked during unknown command recovery.
+
+The simulator now accepts an [explicit evaluation time](../../design/contracts/pricing-evaluation-time.md) for stored price schedule selection. It uses current simulation rule revisions and preserves the captured instant through recovery. This is feature two of the current deferred-verification batch.
+
+Draft rule browsing includes local filters and paging. Unsaved rule edits require confirmation before revision replacement/cancellation, and unresolved commands lock rule fields. See [editor protection](../../design/contracts/pricing-rule-editor.md). The completed three-feature frontend batch passes 306 tests and the production build on 8 December; earlier pending notes below are superseded. This adds no publication or checkout authority.
+
+Recorded rule history now supports before/after field review without restoring or publishing a revision. The implementation uses existing history permissions and explicitly labels missing predecessors and the bounded returned window. Verification is pending the current user-requested feature batch.
+
+Saved advisory simulations now expose [recorded line breakdowns](../../design/contracts/pricing-preview-breakdown.md), including gross/discount/subtotal amounts, captured price/mapping references and paged rule allocations. These are historical preview facts; review does not recalculate tax, current prices or payable totals.
+
+Installed variant schedule browsing now offers direct inspection of stored records with branch/default scope and interval, while clearly identifying the bounded window. Confirmed saves show their record IDs; a failed follow-up list read is retried separately from the write. This adds no publication, tax calculation or checkout authority.
+
+Installed [price schedule inspection](../../design/contracts/price-schedule-inspector.md) lets catalog readers review a stored record by UUID without enabling advanced promotions. It shows stored scope, amount, tax flag and dates only; final price/tax/checkout authority remains with the owning workflows.
+
 [Backend design](../../design/features/pricing-promotions/README.md) · [Frontend design](../../design/frontend/features/pricing-promotions/README.md)
 
 ## Scope and release gate
 - Generic Pakistan retail uses decimal PKR amounts; no universal GST rate or compulsory promotion scheme is assumed.
 - Catalog effective-dated retail/wholesale prices remain core; advanced promotions are Phase 2, enabled only for merchants needing them.
 - Enable coupons, bundles and quantity breaks independently after pricing, partial-return and concurrency acceptance passes.
-- This is a proposed specification, not a statement that the endpoints or screens are implemented.
+- The full feature remains a proposed specification; the installed draft/simulation subset below is not a claim that publication, redemption or POS posting is implemented.
 - [Product management](../product-management/README.md) owns price entries, units and tax classification; this feature owns promotion rules and evaluation explanations.
 - [POS](../pos/README.md) owns final calculation, posted sales, tenders, returns and cash; promotions never post money or stock.
 - Customer management supplies authorized tier eligibility; credit owns AR, purchase AP, inventory reservations/stock/MWA, and batch safety.
 - Phase-2 accounting consumes immutable source events asynchronously; a discount is not a separate receivable or payable ledger.
+
+## Installed draft/simulation subset
+- `backend/README.md` documents the current executable boundary. `V16` stores append-only catalog retail price periods, immutable pricing-rule revisions and saved evaluation snapshots; `/app/pricing` provides a permission-aware draft and simulation workspace.
+- Catalog remains the sole owner of base/unit prices and mappings. The installed price schedule API supports one fixed retail simulation tier, branch/default precedence, explicit-unit-before-base derivation, effective-time bounds and serialized overlap rejection. It does not install customer tiers or make a DRAFT product tradeable.
+- Draft rules support percentage or fixed-per-unit discounts, priority, optional stacking group, minimum quantity, variant inclusions/exclusions, optimistic revisions and revision history. Enabled means eligible for simulation only; there is no approval, publication, budget or redemption state machine.
+- Saved retail simulations use server-resolved catalog prices and unit conversions and freeze basket source revision, rule revisions, price/mapping versions, digest and expiry. Monetary values are transported as decimal strings; largest-remainder paise allocation is deterministic. A preview is advisory, does not reserve limited benefits, and does not calculate tax or guarantee a later sale price.
+- `sourceType` and `basis` are restricted to `RETAIL_SIMULATION`; browser-provided prices, customer/tier claims and coupon references are not accepted. Simulation requires live `pricing.simulate` and `pricing.read` plus catalog read access in the active authorized branch. Installed `pricing.read`, `pricing.manage` and `pricing.simulate` are capabilities only; no access grants are seeded.
+- Promotion approval/publication, customer tiers, coupon/budget consumption, bundles, quantity breaks, POS revalidation/consumption, taxes, invoice/tender/stock posting and return-owner integration remain gated. The cumulative partial-allocation helper is arithmetic only and is not a persisted return workflow.
 
 ## Actors and journeys
 - A pricing clerk drafts branch-scoped campaigns and simulates representative baskets without changing catalog prices.

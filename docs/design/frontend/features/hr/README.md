@@ -1,5 +1,7 @@
 # HR and payroll — frontend design
 
+> **Core-first delivery priority (8 December 2026):** E1 attendance/payroll after core owners; staff authorization remains core identity-owned. See the [approved execution roadmap](../../../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 [Architecture](../../architecture.md) · [Interaction patterns](../../interaction-patterns.md) · [Requirements](../../../../features/hr/README.md) · [Backend contract](../../../features/hr/README.md)
 
 ## Boundary and baseline

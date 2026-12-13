@@ -1,5 +1,7 @@
 # Accounting — backend implementation design
 
+> **Core-first delivery priority (8 December 2026):** C2/C3 operational cash, C4 AP, C5 AR; E1 full GL. Do not duplicate operational ledgers. See the [approved execution roadmap](../../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 [Requirements](../../../features/accounting/README.md) · [Shared architecture](../../architecture.md)
 
 The [owner handoff contracts](../../contracts/owner-handoffs.md) define advance, repair-WIP and provider settlement source events. GL consumes each economic fact once: advance receipt is not revenue, repair part issue and billing cannot both expense its cost, and settlement payout is not another sale. Operational source records remain available before full GL activation.

@@ -1,0 +1,17 @@
+export const savedPreviewText = {
+  title: 'Open a saved simulation',
+  description: 'Enter a saved snapshot ID to reopen its original advisory amounts in the current branch.',
+  id: 'Saved snapshot ID',
+  open: 'Open saved simulation',
+  loading: 'Loading saved simulation…',
+  invalid: 'Enter a valid snapshot UUID.',
+  unavailable: 'The saved simulation could not be loaded. Check your access and snapshot ID, then try again.',
+  snapshot: 'Snapshot',
+  digest: 'Digest',
+  created: 'Created',
+  expires: 'Preview expires',
+  notice: 'These are historical advisory amounts. Expiry does not refresh prices; create a new simulation for current amounts.',
+  subtotal: 'Subtotal',
+  discount: 'Discount',
+  discountedSubtotal: 'Discounted subtotal',
+}

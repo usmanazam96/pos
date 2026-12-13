@@ -1,5 +1,7 @@
 # Frontend design index
 
+**Implementation priority:** follow the [core-first roadmap](../../core-first-roadmap.md). Build the minimum usable interface for each working core owner operation; defer standalone browse/filter/sort/metadata and cosmetic enhancements until after core completion. Essential accessibility, validation, recovery and supported counter usability remain part of core delivery. See [actual status](../../implementation-status.md).
+
 [Product requirements](../../README.md) · [Backend designs](../README.md)
 
 This folder defines frontend designs for all 33 feature areas. It specifies proposed screens, routes, components, fields, workflows, API bindings, permissions, exceptional states and acceptance scenarios. It does not create a running frontend, final visual mockups or verified provider integrations.

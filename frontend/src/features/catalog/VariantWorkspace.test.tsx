@@ -82,6 +82,102 @@ function readOrThrow(input: RequestInfo | URL, init?: RequestInit) {
 afterEach(() => { cleanup(); vi.restoreAllMocks() })
 
 describe('VariantWorkspace unit mapping selector', () => {
+  it('lets a read-only operator navigate setup findings without exposing write controls', async () => {
+    const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+      if (pathOf(input) === `/api/v1/catalog/variants/${variantId}/setup-review`) return response({
+        variantId, productId, version: 3, asOf: '2026-12-05T10:00:00Z', scope: 'DRAFT_CONFIGURATION_ONLY', activationAvailable: false,
+        checks: ['CATALOG_REFERENCES', 'BASE_UNIT', 'UNIT_MAPPINGS', 'SALE_UNITS', 'PURCHASE_UNITS',
+          'TRACKING_POLICY', 'TRACKING_MAPPING_COMPATIBILITY', 'TRADING_READINESS'].map(code => ({
+          code, status: code === 'TRADING_READINESS' ? 'NOT_ASSESSED' : 'NOT_CONFIGURED', issueCode: null,
+        })),
+      })
+      return readOrThrow(input, init)
+    })
+    renderWorkspace({ canManage: false, canManageUnits: false })
+    await screen.findByText('No unit mappings are configured.')
+    fireEvent.click(screen.getByRole('button', { name: 'Review saved setup' }))
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Go to unit mappings' }))[0])
+    expect(screen.getByRole('heading', { name: 'Unit mappings' })).toHaveFocus()
+    fireEvent.click(screen.getAllByRole('button', { name: 'Go to tracking settings' })[0])
+    expect(document.getElementById('tracking-title')).toHaveFocus()
+    expect(screen.queryByRole('button', { name: 'Save mapping' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Save tracking policy' })).not.toBeInTheDocument()
+    expect(fetch.mock.calls.every(([, init]) => !init?.method || init.method === 'GET')).toBe(true)
+  })
+
+  it('guides setup review to existing editors while preserving unsaved values and reviewed write versions', async () => {
+    const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+      if (pathOf(input) === `/api/v1/catalog/variants/${variantId}/setup-review`) return response({
+        variantId, productId, version: 99, asOf: '2026-12-05T10:00:00Z', scope: 'DRAFT_CONFIGURATION_ONLY', activationAvailable: false,
+        checks: [
+          { code: 'UNIT_MAPPINGS', status: 'NOT_CONFIGURED', issueCode: null },
+          { code: 'TRACKING_POLICY', status: 'NOT_CONFIGURED', issueCode: null },
+          { code: 'TRADING_READINESS', status: 'NOT_ASSESSED', issueCode: null },
+          ...['CATALOG_REFERENCES', 'BASE_UNIT', 'SALE_UNITS', 'PURCHASE_UNITS', 'TRACKING_MAPPING_COMPATIBILITY']
+            .map(code => ({ code, status: 'CONFIGURED', issueCode: null })),
+        ],
+      })
+      return readOrThrow(input, init)
+    })
+    renderWorkspace()
+    await screen.findByLabelText('Unit ID')
+    fireEvent.change(screen.getByLabelText('Base factor (decimal string)'), { target: { value: '6' } })
+    fireEvent.change(screen.getByLabelText('Minimum remaining days on receipt'), { target: { value: '12' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Review saved setup' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Go to unit mappings' }))
+    expect(screen.getByRole('heading', { name: 'Unit mappings' })).toHaveFocus()
+    fireEvent.click(screen.getByRole('button', { name: 'Go to tracking settings' }))
+    expect(document.getElementById('tracking-title')).toHaveFocus()
+    expect(screen.getByLabelText('Base factor (decimal string)')).toHaveValue('6')
+    expect(screen.getByLabelText('Minimum remaining days on receipt')).toHaveValue('12')
+    expect(screen.getAllByText(/ETag/).some(element => element.textContent?.includes('"3"'))).toBe(true)
+    expect(fetch.mock.calls.every(([, init]) => !init?.method || init.method === 'GET')).toBe(true)
+  })
+
+  it('confirms dirty pack relationships before opening another variant and preserves mapping input on cancellation',async()=>{
+    vi.spyOn(window,'confirm').mockReturnValue(false)
+    const fetch=vi.spyOn(globalThis,'fetch').mockImplementation(async(input,init)=>{
+      if(pathOf(input)===`/api/v1/catalog/variants/${variantId}/pack-hierarchy`) return response({variantId,productId,version:3,
+        units:[{unitId,code:'EA',baseFactor:'1',active:true,historicalUsed:false}],edges:[]},200,{ETag:'"3"'})
+      return readOrThrow(input,init)
+    })
+    renderWorkspace();await screen.findByLabelText('Unit ID')
+    fireEvent.click(screen.getByRole('button',{name:'Open pack hierarchy'}))
+    fireEvent.click(await screen.findByRole('button',{name:'Add pack relationship'}))
+    fireEvent.change(screen.getByLabelText('Base factor (decimal string)'),{target:{value:'6'}})
+    fireEvent.change(screen.getByLabelText('Variant ID'),{target:{value:otherVariantId}})
+    fireEvent.click(screen.getByRole('button',{name:'Open variant'}))
+    expect(window.confirm).toHaveBeenCalledWith('Discard unsaved pack relationships to open another variant?')
+    expect(screen.getByLabelText('Containing unit 1')).toBeInTheDocument()
+    expect(screen.getByLabelText('Base factor (decimal string)')).toHaveValue('6')
+    expect(fetch.mock.calls.some(([input])=>pathOf(input)===`/api/v1/catalog/variants/${otherVariantId}`)).toBe(false)
+  })
+
+  it('keeps dirty descriptive details and unit inputs until another variant is explicitly confirmed', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true)
+    const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+      if (pathOf(input) === `/api/v1/catalog/variants/${variantId}/descriptive-details`) return response({
+        variantId, productId, version: 3, details: { manufacturerPartNumber: '001', countryOfOrigin: '', storageNotes: '' },
+      }, 200, { ETag: '"3"' })
+      return readOrThrow(input, init)
+    })
+    renderWorkspace()
+    await screen.findByLabelText('Unit ID')
+    fireEvent.click(screen.getByRole('button', { name: 'Open descriptive details' }))
+    await screen.findByLabelText('Manufacturer part number')
+    fireEvent.change(screen.getByLabelText('Manufacturer part number'), { target: { value: 'Unsaved part' } })
+    fireEvent.change(screen.getByLabelText('Base factor (decimal string)'), { target: { value: '6' } })
+    fireEvent.change(screen.getByLabelText('Variant ID'), { target: { value: otherVariantId } })
+    fireEvent.click(screen.getByRole('button', { name: 'Open variant' }))
+    expect(confirm).toHaveBeenCalledWith('Discard unsaved descriptive details to open another variant?')
+    expect(screen.getByLabelText('Manufacturer part number')).toHaveValue('Unsaved part')
+    expect(screen.getByLabelText('Base factor (decimal string)')).toHaveValue('6')
+    expect(fetch.mock.calls.some(([input]) => pathOf(input) === `/api/v1/catalog/variants/${otherVariantId}`)).toBe(false)
+    fireEvent.click(screen.getByRole('button', { name: 'Open variant' }))
+    await screen.findByText(otherVariantId)
+    expect(screen.queryByLabelText('Manufacturer part number')).not.toBeInTheDocument()
+  })
+
   it('sets only the mapping unit ID and preserves mapping, tracking, preview, and parent-revision values', async () => {
     let savedMappings: Record<string, unknown>[] = []
     const writes: { path: string; body: Record<string, unknown>; headers: Headers }[] = []
@@ -101,6 +197,7 @@ describe('VariantWorkspace unit mapping selector', () => {
     })
     const { client } = renderWorkspace()
     await screen.findByText('No unit mappings are configured.')
+    await screen.findByLabelText('Unit ID')
     fireEvent.change(screen.getByLabelText('Base factor (decimal string)'), { target: { value: '12.500000' } })
     fireEvent.change(screen.getByLabelText('Sale allowed'), { target: { value: 'true' } })
     fireEvent.change(screen.getByLabelText('Purchase allowed'), { target: { value: 'false' } })
@@ -157,6 +254,7 @@ describe('VariantWorkspace unit mapping selector', () => {
     })
     renderWorkspace()
     await screen.findByText('No unit mappings are configured.')
+    await screen.findByLabelText('Unit ID')
     fireEvent.change(screen.getByLabelText('Unit ID'), { target: { value: mappingUnitId } })
     fireEvent.change(screen.getByLabelText('Base factor (decimal string)'), { target: { value: '2.500000' } })
     fireEvent.change(document.getElementById('mapping-reason')!, { target: { value: 'Keep the manual mapping' } })
@@ -181,6 +279,7 @@ describe('VariantWorkspace unit mapping selector', () => {
     })
     renderWorkspace()
     await screen.findByText('No unit mappings are configured.')
+    await screen.findByLabelText('Unit ID')
     fireEvent.change(screen.getByLabelText('Base factor (decimal string)'), { target: { value: '5.250000' } })
     fireEvent.change(screen.getByLabelText('Sale allowed'), { target: { value: 'true' } })
     fireEvent.change(screen.getByLabelText('Purchase allowed'), { target: { value: 'false' } })
@@ -208,6 +307,7 @@ describe('VariantWorkspace unit mapping selector', () => {
     })
     renderWorkspace()
     await screen.findByText('No unit mappings are configured.')
+    await screen.findByLabelText('Unit ID')
     fireEvent.change(screen.getByLabelText('Unit ID'), { target: { value: mappingUnitId } })
     fireEvent.change(document.getElementById('mapping-reason')!, { target: { value: 'Old variant input' } })
     fireEvent.click(screen.getByRole('button', { name: 'Choose unit by name' }))
@@ -216,6 +316,7 @@ describe('VariantWorkspace unit mapping selector', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Open variant' }))
     await screen.findByText(otherVariantId)
     await screen.findByText('No unit mappings are configured.')
+    await screen.findByLabelText('Unit ID')
     expect(screen.getByLabelText('Unit ID')).toHaveValue('')
     expect(document.getElementById('mapping-reason')).toHaveValue('')
     expect(screen.getByRole('button', { name: 'Choose unit by name' })).toHaveAttribute('aria-expanded', 'false')

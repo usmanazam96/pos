@@ -1,5 +1,7 @@
 # User access — frontend design
 
+> **Core-first delivery priority (8 December 2026):** C1-C6 live authorization and usable staff/role administration; continuous mandatory security. See the [approved execution roadmap](../../../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 [Architecture](../../architecture.md) · [Interaction patterns](../../interaction-patterns.md) · [Requirements](../../../../features/user-access/README.md) · [Backend contract](../../../features/user-access/README.md)
 
 ## Boundary and shared baseline

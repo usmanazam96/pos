@@ -1,0 +1,22 @@
+create table catalog_tracking_policy (
+  id uuid primary key,
+  tenant_id uuid not null references business(id),
+  variant_id uuid not null,
+  base_kind varchar(10) not null check (base_kind in ('PIECE', 'PACK', 'MASS', 'VOLUME', 'LENGTH')),
+  tracking_mode varchar(20) not null check (tracking_mode in ('NONE', 'LOT', 'SERIAL', 'LOT_AND_SERIAL')),
+  expiry_required boolean not null,
+  shelf_life_days integer check (shelf_life_days > 0),
+  minimum_remaining_days integer not null check (minimum_remaining_days >= 0),
+  near_expiry_days integer not null check (near_expiry_days >= 0),
+  variable_weight boolean not null,
+  historical_used boolean not null default false,
+  version bigint not null check (version >= 0),
+  created_at timestamp(6) with time zone not null,
+  updated_at timestamp(6) with time zone not null,
+  unique (tenant_id, id),
+  unique (tenant_id, variant_id),
+  foreign key (tenant_id, variant_id) references catalog_variant(tenant_id, id),
+  check (not expiry_required or tracking_mode in ('LOT', 'LOT_AND_SERIAL')),
+  check (tracking_mode not in ('SERIAL', 'LOT_AND_SERIAL') or base_kind = 'PIECE'),
+  check (not variable_weight or base_kind = 'MASS')
+);

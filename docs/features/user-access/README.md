@@ -1,5 +1,7 @@
 # User access and authorization
 
+> **Core-first delivery priority (8 December 2026):** C1-C6 live authorization and usable staff/role administration; continuous mandatory security. See the [approved execution roadmap](../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 ## Scope and workflows
 
 Provide centralized identity and role-based, branch-scoped access for a generic Pakistan POS, including cashier, branch manager, inventory operator, accountant, HR, payroll and system-administration capabilities. Onboard by invitation or administrator-created account, verify contact, set credentials, assign least-privilege roles and branches, then activate. Support password reset, session/device revocation, temporary lockout and offboarding. Higher-risk actions (refund, price override, stock adjustment, drawer variance, payroll approval, fiscal close) require explicit permissions and, where configured, a second approver. The selected browser SPA is online-first: no offline authorization snapshots, offline selling or queued financial/high-risk commands. Any future offline capability requires a separate approved synchronization and authorization design.

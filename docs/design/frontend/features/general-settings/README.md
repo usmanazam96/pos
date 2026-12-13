@@ -1,5 +1,7 @@
 # General settings — frontend design
 
+> **Core-first delivery priority (8 December 2026):** C1-C6 owner-backed operational policies/configuration; P1 preference richness. See the [approved execution roadmap](../../../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 [Requirements](../../../../features/general-settings/README.md) · [Backend](../../../features/general-settings/README.md) · [Architecture](../../architecture.md) · [Access matrix](../../../features/user-access/permission-matrix.md)
 
 ## Workspace and routes

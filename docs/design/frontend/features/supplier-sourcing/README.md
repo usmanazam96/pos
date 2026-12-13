@@ -1,5 +1,7 @@
 # Supplier sourcing — frontend design
 
+> **Core-first delivery priority (8 December 2026):** C4 basic supplier/item links and reviewed choice; E1 advanced coverage and optimized splitting. See the [approved execution roadmap](../../../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 [Architecture](../../architecture.md) · [Interaction patterns](../../interaction-patterns.md) · [Requirements](../../../../features/supplier-sourcing/README.md) · [Backend contract](../../../features/supplier-sourcing/README.md)
 
 ## Scope and baseline

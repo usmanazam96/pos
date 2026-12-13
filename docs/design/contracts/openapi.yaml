@@ -309,6 +309,9 @@ paths:
         session/CSRF. A verified context-selection session may call this endpoint.
         Deny while the requester has unresolved critical till operations; recovery
         operators use an authorized recovery workspace, not a switch bypass.
+        Commit safe BROWSER_CONTEXT_SELECTED audit evidence with session rotation.
+        Audit storage failure returns 503 AUDIT_UNAVAILABLE without a replacement
+        cookie; session rotation and audit sequence allocation roll back together.
       parameters:
         - $ref: '#/components/parameters/CsrfToken'
         - $ref: '#/components/parameters/Origin'
@@ -1578,7 +1581,7 @@ components:
         FACTOR_INVALID -> 403; NOT_FOUND -> 404; conflict codes -> 409;
         VERSION_CONFLICT -> 412; UNSUPPORTED_MEDIA_TYPE -> 415;
         VALIDATION_FAILED -> 422; PRECONDITION_REQUIRED -> 428;
-        AUTH_RATE_LIMITED/RATE_LIMITED -> 429; DEPENDENCY_UNAVAILABLE -> 503.
+        AUTH_RATE_LIMITED/RATE_LIMITED -> 429; DEPENDENCY_UNAVAILABLE/AUDIT_UNAVAILABLE -> 503.
       enum:
         - INVALID_REQUEST
         - CURSOR_INVALID
@@ -1608,6 +1611,7 @@ components:
         - AUTH_RATE_LIMITED
         - RATE_LIMITED
         - DEPENDENCY_UNAVAILABLE
+        - AUDIT_UNAVAILABLE
     FieldError:
       type: object
       additionalProperties: false
@@ -1862,7 +1866,8 @@ components:
             correlationId: '5c4cfe6a-b275-4b3a-87cb-d73fa6efb301'
     Unavailable:
       description: |
-        DEPENDENCY_UNAVAILABLE; no fabricated success or empty financial totals.
+        DEPENDENCY_UNAVAILABLE or AUDIT_UNAVAILABLE for failed context-switch audit
+        persistence; no fabricated success or empty financial totals.
         A 503 or transport timeout is not proof of failure; preserve operation and
         command identities and recover authoritatively instead of blind reposting.
       headers:

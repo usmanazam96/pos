@@ -1,5 +1,9 @@
 # Inventory management frontend design
 
+Installed operator integration: [opening-stock workspace](../../../contracts/opening-stock-workspace.md) at `/app/inventory` now exercises existing setup/source/review/post/read-back owners with permission gates, exact strings and original-key recovery. This is frontend integration, not a new backend stock or activation feature. Trading readiness remains pending.
+
+> **Core-first delivery priority (8 December 2026):** C1 stock/opening movements and balances; C3 returns; C4 receipts/costs; C6 reconciled counts and release. See the [approved execution roadmap](../../../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 [Requirements](../../../../features/inventory-management/README.md) · [Backend](../../../features/inventory-management/README.md)
 [Architecture](../../architecture.md) · [Interaction patterns](../../interaction-patterns.md)
 

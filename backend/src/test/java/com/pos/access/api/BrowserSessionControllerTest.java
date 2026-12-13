@@ -5,15 +5,19 @@ import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.matchesPattern;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.pos.PosApplication;
+import com.pos.access.application.AccessPolicy;
 import com.pos.access.application.BrowserSessionService;
 import com.pos.access.application.CurrentAccessService;
 import jakarta.servlet.http.Cookie;
@@ -21,18 +25,23 @@ import java.util.UUID;
 import java.time.Instant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 @SpringBootTest(classes = PosApplication.class)
 @AutoConfigureMockMvc
+@ActiveProfiles("test")
 class BrowserSessionControllerTest {
 
   @Autowired
@@ -50,8 +59,14 @@ class BrowserSessionControllerTest {
   @Autowired
   private CurrentAccessService currentAccessService;
 
+  @Autowired
+  private AccessPolicy accessPolicy;
+
   @BeforeEach
   void resetIdentityData() {
+    jdbcClient.sql("delete from outbox_event").update();
+    jdbcClient.sql("delete from audit_event").update();
+    jdbcClient.sql("delete from audit_stream").update();
     jdbcClient.sql("delete from browser_session").update();
     jdbcClient.sql("delete from user_role_grant").update();
     jdbcClient.sql("delete from access_role_permission").update();
@@ -100,6 +115,40 @@ class BrowserSessionControllerTest {
   void deniesUnmappedRoutes() throws Exception {
     mockMvc.perform(get("/api/v1/unmapped"))
         .andExpect(status().isForbidden());
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+      "HEAD, /api/v1/browser/csrf",
+      "OPTIONS, /api/v1/browser/csrf",
+      "POST, /api/v1/browser/csrf",
+      "GET, /api/v1/browser/login",
+      "DELETE, /api/v1/browser/login",
+      "POST, /api/v1/browser/context",
+      "POST, /api/v1/browser/context-options",
+      "GET, /api/v1/browser/context-switch",
+      "GET, /api/v1/browser/rotate",
+      "GET, /api/v1/browser/logout",
+      "HEAD, /api/v1/access/me",
+      "GET, /api/v1/access/me/extra",
+      "GET, /api/v2/access/me"
+  })
+  void rejectsUnregisteredMethodsAndPathsEvenWithSpringCsrf(String method, String path) throws Exception {
+    mockMvc.perform(request(HttpMethod.valueOf(method), path).with(csrf()))
+        .andExpect(status().isForbidden())
+        .andExpect(header().doesNotExist(HttpHeaders.SET_COOKIE));
+  }
+
+  @Test
+  void springCsrfCannotReplaceTheSessionAdaptersOriginAndTokenChecks() throws Exception {
+    mockMvc.perform(post("/api/v1/browser/login").with(csrf())
+            .contentType("application/json")
+            .content("""
+                {"username":"operator@example.com","password":"correct-password"}
+                """))
+        .andExpect(status().isForbidden())
+        .andExpect(jsonPath("$.code").value("CSRF_INVALID"))
+        .andExpect(header().doesNotExist(HttpHeaders.SET_COOKIE));
   }
 
   @Test
@@ -275,6 +324,46 @@ class BrowserSessionControllerTest {
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.businessId").value(membership.businessId().toString()))
         .andExpect(jsonPath("$.activeBranchId").value(membership.branchId().toString()));
+  }
+
+  @Test
+  void auditInsertFailureReturnsSanitizedErrorAndLeavesOriginalSessionUsable() throws Exception {
+    var session = createAuthenticatedSession();
+    var membership = createContextMembership();
+    jdbcClient.sql("""
+            alter table audit_event add constraint ck_test_audit_write_failure
+            check (tenant_id <> cast('%s' as uuid))
+            """.formatted(membership.businessId())).update();
+    try {
+      var response = mockMvc.perform(post("/api/v1/browser/context-switch")
+              .cookie(new Cookie("__Host-pos-session", session.sessionId()))
+              .header(HttpHeaders.ORIGIN, "https://localhost:5173")
+              .header("X-CSRF-Token", session.csrfToken())
+              .contentType("application/json")
+              .content("""
+                  {"targetBusinessId":"%s","branchId":"%s"}
+                  """.formatted(membership.businessId(), membership.branchId())))
+          .andExpect(status().isServiceUnavailable())
+          .andExpect(header().string(HttpHeaders.CACHE_CONTROL, "no-store"))
+          .andExpect(header().doesNotExist(HttpHeaders.SET_COOKIE))
+          .andExpect(jsonPath("$.code").value("AUDIT_UNAVAILABLE"))
+          .andExpect(jsonPath("$.status").value(503))
+          .andExpect(jsonPath("$.type").value("urn:retail:error:audit-unavailable"))
+          .andExpect(jsonPath("$.correlationId").isString())
+          .andReturn().getResponse().getContentAsString();
+      assertFalse(response.contains("audit_event"));
+      assertFalse(response.contains("ck_test_audit_write_failure"));
+      assertFalse(response.contains(session.sessionId()));
+      assertFalse(response.contains(session.csrfToken()));
+      assertTrue(browserSessionService.recoverAuthenticatedSession(session.sessionId()).isPresent());
+      assertEquals(1, jdbcClient.sql("select count(*) from browser_session").query(Integer.class).single());
+      assertEquals(0, jdbcClient.sql("select count(*) from audit_event").query(Integer.class).single());
+      assertEquals(0, jdbcClient.sql("select count(*) from audit_stream").query(Integer.class).single());
+    } finally {
+      jdbcClient.sql("alter table audit_event drop constraint ck_test_audit_write_failure").update();
+    }
+    selectWorkspace(session, membership);
+    assertEquals(1L, jdbcClient.sql("select sequence_no from audit_event").query(Long.class).single());
   }
 
   @Test
@@ -533,6 +622,13 @@ class BrowserSessionControllerTest {
   }
 
   @Test
+  void accessPolicyRequiresAuthenticationOutsideTheController() {
+    SecurityContextHolder.clearContext();
+    assertThrows(AuthenticationCredentialsNotFoundException.class,
+        () -> accessPolicy.require(null, "catalog.read", null));
+  }
+
+  @Test
   void rejectsWritesAndDoesNotReuseAuthenticationOnTheNextRequest() throws Exception {
     var session = createAuthenticatedSession();
     var membership = createContextMembership();
@@ -543,6 +639,10 @@ class BrowserSessionControllerTest {
     mockMvc.perform(get("/api/v1/access/me"))
         .andExpect(status().isUnauthorized());
     mockMvc.perform(post("/api/v1/access/me").cookie(cookie))
+        .andExpect(status().isForbidden());
+    mockMvc.perform(post("/api/v1/browser/context").cookie(cookie).with(csrf()))
+        .andExpect(status().isForbidden());
+    mockMvc.perform(get("/api/v1/access/me/extra").cookie(cookie))
         .andExpect(status().isForbidden());
   }
 

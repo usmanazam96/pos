@@ -1,5 +1,9 @@
 # Hardware integration — backend design
 
+Installed bounded owner: [device profile and independent commissioning-evidence review](../../contracts/device-profile-reviews.md). This records operator evidence for fixed manual presets; runtime bindings, operator commissioning UI and physical acceptance remain separate. See status for actual verification.
+
+> **Core-first delivery priority (8 December 2026):** C2 minimum scan/receipt path, C6 commissioning; P1 extra layouts/convenience. See the [approved execution roadmap](../../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 ## Status and architectural fit
 - Proposed implementation; [requirements](../../../features/hardware-integration/README.md) and [shared architecture](../../architecture.md) govern scope.
 - Runtime follows the shared architecture baseline for Java and Spring versions; Spring Boot modular monolith; PostgreSQL persistence and Flyway migrations in the hardware module.

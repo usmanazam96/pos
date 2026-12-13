@@ -1,5 +1,17 @@
 # Barcode system frontend design
 
+> **Core-first delivery priority (8 December 2026):** C1 active identifiers, C2 operational scans, C6 necessary labels; P1 extra layouts. See the [approved execution roadmap](../../../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
+Draft assignment managers now have an on-demand [saved unit picker](../../../contracts/catalog-draft-barcodes.md#saved-unit-picker) beside manual unit entry. It shows bounded base/mapped choices by code/factor, disables inactive choices and changes only the selected unit ID. Input focus, dirty state and existing assignment preconditions are preserved; a newer setup read cannot replace the editor's reviewed ETag.
+
+Verified administrative barcode lookup results now open Variant setup directly for catalog/barcode readers, including inspection of retired assignments. Navigation loads independent current catalog reads, confirms discarding unsaved assignment/retirement edits, and is blocked while a command outcome is unknown. This is administrative navigation, not scanner capture or POS handoff. See [lookup navigation](../../../contracts/catalog-draft-barcodes.md#open-variant-setup-from-a-lookup).
+
+The catalog barcode tab now includes a separate [check-digit form](../../../contracts/barcode-check-digit.md). Catalog readers supply 12 EAN or 11 UPC data digits and inspect the server-completed number without assigning it. The scoped read preserves zeros, cancels replaced requests and hides old results during loading, errors and offline state.
+
+The catalog Barcode checker tab now includes [Find an assigned barcode](../../../contracts/catalog-draft-barcodes.md#administrative-lookup-by-code) with live read grants, exact UPC/EAN input, bilingual identity, captured unit factor, retired-code warnings and scoped/cancellable stateless reads. It does not provide operational scan capture or cart handoff.
+
+Installed subset: /app/catalog includes a permission-gated Barcode checker plus direct-variant-ID [draft assignments](../../../contracts/catalog-draft-barcodes.md), capturing unit/code/reason under a reviewed parent ETag with shared command recovery. Immediate draft retirement offers selected-code review, a required reason and same-key recovery while preserving code reservations. See the [checker contract](../../../contracts/catalog-workspace.md#barcode-syntax-validation). Active assignment lifecycle, code release, product lookup, scanner capture and printing remain unimplemented.
+
 [Requirements](../../../../features/barcode-system/README.md) · [Backend](../../../features/barcode-system/README.md)
 [Architecture](../../architecture.md) · [Interaction patterns](../../interaction-patterns.md)
 

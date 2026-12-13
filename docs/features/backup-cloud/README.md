@@ -1,5 +1,7 @@
 # Cloud backup and recovery
 
+> **Core-first delivery priority (8 December 2026):** Recoverable design throughout core; C6 isolated restore acceptance; E1 managed cloud/multi-device. See the [approved execution roadmap](../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 ## Scope and boundaries
 Back up ERP operational data and required attachments to a configured remote storage provider. Backup is not live replication and must not be treated as proof of successful recovery. Provider choice, retention and recovery targets (RPO/RTO) are deployment settings approved by the business; avoid promising a fixed target before testing. Checkout availability must not rely on cloud storage.
 

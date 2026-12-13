@@ -1,5 +1,7 @@
 # Online store integration
 
+> **Core-first delivery priority (8 December 2026):** E2 after core owners, reservations, settlement and external-retry gates. See the [approved execution roadmap](../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 ## Scope and boundaries
 Connect an external storefront to the ERP catalog, available inventory and order lifecycle through an adapter, without making the storefront authoritative for stock or financial posting. Provider-specific APIs, fees, delivery partners and payment capture/refund rules require separate configuration and contracts. Support per-store fulfillment where enabled; do not expose private customer data in catalog feeds.
 

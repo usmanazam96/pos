@@ -1,5 +1,7 @@
 # Supplier catalogs and multi-supplier ordering
 
+> **Core-first delivery priority (8 December 2026):** C4 basic supplier/item links and reviewed choice; E1 advanced coverage and optimized splitting. See the [approved execution roadmap](../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 ## Scope and ownership
 Phase 1: link each product variant to multiple suppliers, assign all or selected manufacturer/company items to a supplier, compare offers and split a purchase requirement into supplier-specific orders. Catalog owns products/manufacturers; this feature owns supplier coverage, offers and sourcing decisions; [purchasing](../purchase-management/README.md) owns approved POs, receipts and invoice matching. Linking a supplier never duplicates a product or its stock. Formal competitive tenders, supplier portals and automatic order transmission are optional later extensions.
 

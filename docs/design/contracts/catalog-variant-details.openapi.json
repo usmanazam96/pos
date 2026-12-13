@@ -1,0 +1,295 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Installed draft variant descriptive details",
+    "version": "0.1.0"
+  },
+  "security": [
+    {
+      "browserSession": []
+    }
+  ],
+  "paths": {
+    "/api/v1/catalog/variants/{id}/descriptive-details": {
+      "get": {
+        "operationId": "details",
+        "description": "No query parameters. See catalog-variant-details.md for scoped authorization, text/clearing semantics, atomicity and original-result replay.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Parent-revision descriptive snapshot",
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Strong quoted current parent product revision"
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store"
+              },
+              "Vary": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Cookie"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VariantDetailSnapshot"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/Conflict"
+          },
+          "503": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/Unavailable"
+          }
+        }
+      },
+      "put": {
+        "operationId": "replaceDetails",
+        "description": "No query parameters. See catalog-variant-details.md for scoped authorization, text/clearing semantics, atomicity and original-result replay.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Original accepted parent result",
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Strong quoted current parent product revision"
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store"
+              },
+              "Vary": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Cookie"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "catalog-workspace.openapi.json#/components/schemas/MutationResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/Conflict"
+          },
+          "412": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/PreconditionFailed"
+          },
+          "422": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/UnprocessableEntity"
+          },
+          "428": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/PreconditionRequired"
+          },
+          "503": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/Unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VariantDetailsInput"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "browserSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "__Host-pos-session"
+      }
+    },
+    "schemas": {
+      "VariantDetails": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "manufacturerPartNumber",
+          "countryOfOrigin",
+          "storageNotes"
+        ],
+        "properties": {
+          "manufacturerPartNumber": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "countryOfOrigin": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "storageNotes": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        }
+      },
+      "VariantDetailsInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "manufacturerPartNumber",
+          "countryOfOrigin",
+          "storageNotes",
+          "reason"
+        ],
+        "properties": {
+          "manufacturerPartNumber": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "countryOfOrigin": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "storageNotes": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        }
+      },
+      "VariantDetailSnapshot": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "variantId",
+          "productId",
+          "version",
+          "details"
+        ],
+        "properties": {
+          "variantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "details": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VariantDetails"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

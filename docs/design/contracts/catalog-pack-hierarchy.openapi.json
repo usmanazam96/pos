@@ -1,0 +1,323 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Installed draft pack hierarchy",
+    "version": "0.1.0"
+  },
+  "security": [
+    {
+      "browserSession": []
+    }
+  ],
+  "paths": {
+    "/api/v1/catalog/variants/{id}/pack-hierarchy": {
+      "get": {
+        "operationId": "hierarchy",
+        "description": "No query parameters. See catalog-pack-hierarchy.md for exact factor/cycle validation, historical/variable-weight guards and replay semantics.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current parent-revision graph",
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Strong quoted parent revision"
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store"
+              },
+              "Vary": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Cookie"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VariantPackHierarchy"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/Conflict"
+          },
+          "503": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/Unavailable"
+          }
+        }
+      },
+      "put": {
+        "operationId": "replaceHierarchy",
+        "description": "No query parameters. See catalog-pack-hierarchy.md for exact factor/cycle validation, historical/variable-weight guards and replay semantics.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Original accepted parent result",
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Strong quoted parent revision"
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store"
+              },
+              "Vary": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Cookie"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "catalog-workspace.openapi.json#/components/schemas/MutationResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/Conflict"
+          },
+          "412": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/PreconditionFailed"
+          },
+          "422": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/UnprocessableEntity"
+          },
+          "428": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/PreconditionRequired"
+          },
+          "503": {
+            "$ref": "catalog-workspace.openapi.json#/components/responses/Unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PackHierarchyInput"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "PackEdge": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "parentUnitId",
+          "childUnitId",
+          "childCount"
+        ],
+        "properties": {
+          "parentUnitId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "childUnitId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "childCount": {
+            "type": "string",
+            "pattern": "^[0-9]{1,14}$",
+            "description": "Positive whole number; zero is rejected."
+          }
+        }
+      },
+      "PackHierarchyInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "edges",
+          "reason"
+        ],
+        "properties": {
+          "edges": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "$ref": "#/components/schemas/PackEdge"
+            }
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        }
+      },
+      "PackUnit": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "unitId",
+          "code",
+          "baseFactor",
+          "active",
+          "historicalUsed"
+        ],
+        "properties": {
+          "unitId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "baseFactor": {
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "historicalUsed": {
+            "type": "boolean"
+          }
+        }
+      },
+      "VariantPackHierarchy": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "variantId",
+          "productId",
+          "version",
+          "units",
+          "edges"
+        ],
+        "properties": {
+          "variantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "units": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 51,
+            "items": {
+              "$ref": "#/components/schemas/PackUnit"
+            }
+          },
+          "edges": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "$ref": "#/components/schemas/PackEdge"
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "browserSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "__Host-pos-session"
+      }
+    }
+  }
+}

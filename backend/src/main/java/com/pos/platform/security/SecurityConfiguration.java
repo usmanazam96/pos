@@ -1,9 +1,9 @@
 package com.pos.platform.security;
 
 import com.pos.access.application.BrowserSessionService;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -24,28 +24,26 @@ public class SecurityConfiguration {
 
   @Bean
   SecurityFilterChain securityFilterChain(
-      HttpSecurity http, BrowserSessionService browserSessionService, JsonMapper jsonMapper) {
+      HttpSecurity http, BrowserSessionService browserSessionService, JsonMapper jsonMapper,
+      InstalledEndpointRegistry registry,
+      @Value("${pos.browser.allowed-origin:https://localhost:5173}") String allowedOrigin) {
     return http
         .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .requestCache(cache -> cache.disable())
-        .addFilterBefore(new BrowserSessionAuthenticationFilter(browserSessionService, jsonMapper),
+        .addFilterBefore(new BrowserSessionAuthenticationFilter(browserSessionService, jsonMapper, registry, allowedOrigin),
             AnonymousAuthenticationFilter.class)
-        .csrf(csrf -> csrf.ignoringRequestMatchers(
-            "/api/v1/browser/login",
-            "/api/v1/browser/rotate",
-            "/api/v1/browser/logout",
-            "/api/v1/browser/context-switch"))
-        .authorizeHttpRequests(authorize -> authorize
-            .requestMatchers(
-                "/api/v1/browser/csrf",
-                "/api/v1/browser/login",
-                "/api/v1/browser/context",
-                "/api/v1/browser/context-options",
-                "/api/v1/browser/context-switch",
-                "/api/v1/browser/rotate",
-                "/api/v1/browser/logout").permitAll()
-            .requestMatchers(HttpMethod.GET, "/api/v1/access/me").authenticated()
-            .anyRequest().denyAll())
+        .csrf(csrf -> csrf.ignoringRequestMatchers(registry.adapterCsrfMatchers()))
+        .authorizeHttpRequests(authorize -> {
+          for (var endpoint : registry.endpoints()) {
+            var rule = authorize.requestMatchers(endpoint::matches);
+            if (endpoint.authentication() == InstalledEndpointRegistry.AuthenticationBoundary.SESSION_ADAPTER) {
+              rule.permitAll();
+            } else {
+              rule.authenticated();
+            }
+          }
+          authorize.anyRequest().denyAll();
+        })
         .build();
   }
 }

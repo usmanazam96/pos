@@ -1,5 +1,7 @@
 # Credit management — backend implementation design
 
+> **Core-first delivery priority (8 December 2026):** C5 authorized credit, AR, collections, allocations and statements. See the [approved execution roadmap](../../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 [Requirements](../../../features/credit-management/README.md) · [Shared architecture](../../architecture.md)
 
 The [owner handoff contracts](../../contracts/owner-handoffs.md) define source-unique fee/dispute effects and settlement reads for credit-owned collections. A provider chargeback never silently reopens customer AR; an authorized linked credit adjustment is a distinct economic action. Orders consume their own commitments on invoice posting, not a second receivable.

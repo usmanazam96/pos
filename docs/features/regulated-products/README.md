@@ -1,5 +1,11 @@
 # Regulated products and regional compliance
 
+11 December compliance owner: [classification and independent review](../../design/contracts/compliance-classification.md) now record explicit APPLICABLE/NOT_APPLICABLE decisions, review deadlines, immutable evidence, terminal withdrawal and advisory inspection. APPLICABLE still requires profile controls; both production tax/compliance readiness bindings deny. No catalog activation or trading authority is added. See implementation status for actual verification.
+
+
+
+> **Core-first delivery priority (8 December 2026):** Mandatory applicable gate before affected trading; verified policy, never deferred to polish. See the [approved execution roadmap](../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 ## Scope and release gate
 Optional product-level controls for narcotics/controlled medicines or other locally regulated goods. Keep the core POS generic. A merchant may not enable regulated trading until a qualified local compliance reviewer has verified the applicable jurisdiction, permitted products, business/staff licenses, evidence, receipt requirements and record retention. This specification defines configurable software behavior, not a statement of current Pakistani law; no universal CNIC, prescription, age or retention requirement is assumed. If the control module is unavailable, classified regulated products remain blocked from sale, not treated as ordinary products.
 

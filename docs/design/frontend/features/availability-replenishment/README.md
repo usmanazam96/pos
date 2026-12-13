@@ -1,5 +1,7 @@
 # Availability and replenishment frontend design
 
+> **Core-first delivery priority (8 December 2026):** C1/C2 eligible availability; C4 reviewed shortages/reorder inputs; E1 automation and reservations before channels. See the [approved execution roadmap](../../../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 [Requirements](../../../../features/availability-replenishment/README.md) · [Backend](../../../features/availability-replenishment/README.md)
 [Architecture](../../architecture.md) · [Interaction patterns](../../interaction-patterns.md)
 

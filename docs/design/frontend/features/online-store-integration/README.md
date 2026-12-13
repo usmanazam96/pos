@@ -1,5 +1,7 @@
 # Online channel operations — frontend design
 
+> **Core-first delivery priority (8 December 2026):** E2 after core owners, reservations, settlement and external-retry gates. See the [approved execution roadmap](../../../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 [Requirements](../../../../features/online-store-integration/README.md) · [Backend](../../../features/online-store-integration/README.md) · [Architecture](../../architecture.md) · [Interaction patterns](../../interaction-patterns.md)
 
 ## Scope and routes

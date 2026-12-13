@@ -1,5 +1,7 @@
 # Notifications and localization
 
+> **Core-first delivery priority (8 December 2026):** Essential supported-language usability in core; E1 messaging/expanded coverage; P1 presentation. See the [approved execution roadmap](../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 ## Scope and boundaries
 Deliver operational alerts through in-app inbox and configurable external channels, and localize customer-facing and staff-facing text for Pakistan retail. Initial locales should be explicitly selected by product owners (for example English and Urdu); unsupported locales fall back predictably. Notifications are not the system of record and must not promise delivery when a third-party provider is unavailable.
 

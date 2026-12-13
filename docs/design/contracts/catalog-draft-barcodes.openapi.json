@@ -1,0 +1,760 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Installed draft barcode assignments",
+    "version": "1.1.0",
+    "description": "Draft-only tenant identity reservations, immediate retirement and administrative lookup. Retired codes stay reserved; no activation, operational resolution, code release, internal allocation or printing. See catalog-draft-barcodes.md."
+  },
+  "security": [
+    {
+      "browserSession": []
+    }
+  ],
+  "paths": {
+    "/api/v1/catalog/barcodes/lookup": {
+      "post": {
+        "operationId": "lookup",
+        "description": "Stateless administrative lookup requiring live organization catalog.read and barcode.read. Exact EAN-13/UPC-A strings are validated and canonicalized by the existing validator, then looked up only in the verified business. Equivalent UPC/EAN forms match one identity. Retired rows are returned as RETIRED. Product names/status/version are current; assignment factor is captured historical data. No query parameters, scanner normalization, price, availability, POS handoff or eligibility. No command key, If-Match, Operation-Id or response ETag; repeating this read creates no records.",
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "catalog-workspace.openapi.json#/components/schemas/BarcodeValidationInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Assignment and current catalog identity from one REPEATABLE READ snapshot. Advisory administrative data only.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/Vary"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftBarcodeLookup"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/variants/{id}/barcodes/{barcodeId}/retire": {
+      "post": {
+        "operationId": "retire",
+        "description": "Organization catalog.manage + barcode.manage. Append an immediate server-timed retirement fact on a DRAFT parent/variant, preserving assignment identity, conversion and reservation. Advance parent revision and commit history/audit/outbox/receipt atomically. No query parameters or effectiveAt accepted. Same-key authorized replay preserves the original parent result; a fresh attempt on an already retired row returns 409 BARCODE_ALREADY_RETIRED.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "barcodeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\"[0-9]+\"$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetireDraftBarcodeInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Original parent mutation result with its new revision. No Location.",
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/Vary"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "catalog-workspace.openapi.json#/components/schemas/MutationResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "412": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "428": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/variants/{id}/barcodes": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "barcodes",
+        "description": "Organization catalog.read + barcode.read. No query parameters. Complete collection, max 50, ordered by assignment UUID; parent ETag/revision from a coherent REPEATABLE READ snapshot.",
+        "responses": {
+          "200": {
+            "description": "Draft assignments with the parent product version.",
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/Vary"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftBarcodes"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "operationId": "assign",
+        "description": "Organization catalog.manage + barcode.manage. No query parameters. Atomically reserves one canonical identity for a DRAFT variant/unit, captures conversion, increments parent version and writes history/audit/outbox/receipt. Same-key authorized replay preserves the original result. Maximum 50 lifetime assignments per variant, including retired rows. Equivalent UPC/EAN identities conflict across the business. Retirement does not release codes.",
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^\"[0-9]+\"$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftBarcodeInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Parent product mutation result; reload collection for assignment identity. No Location header.",
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/Vary"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "catalog-workspace.openapi.json#/components/schemas/MutationResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "412": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "428": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/barcodes/check-digit": {
+      "post": {
+        "operationId": "completeBarcode",
+        "description": "Stateless checksum calculation requiring live catalog.read and verified browser Origin/CSRF. No query parameters, ETag or command key. Does not allocate, reserve or assign an identifier.",
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BarcodeCompletionInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Supplied digits with calculated final check digit; no ownership or availability assessment.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/Vary"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BarcodeIdentity"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "browserSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "__Host-pos-session"
+      }
+    },
+    "headers": {
+      "ETag": {
+        "schema": {
+          "type": "string",
+          "pattern": "^\"[0-9]+\"$"
+        }
+      },
+      "CacheControl": {
+        "schema": {
+          "type": "string",
+          "const": "no-store"
+        }
+      },
+      "Vary": {
+        "schema": {
+          "type": "string",
+          "const": "Cookie"
+        }
+      }
+    },
+    "responses": {
+      "Error": {
+        "description": "Existing catalog/browser problem envelopes. Owner codes include BARCODE_CONFLICT, BARCODE_LIMIT_REACHED, BARCODE_ALREADY_RETIRED, BARCODE_MAPPING_REQUIRED and UNSUPPORTED_BARCODE_MAPPING. For mutations, a 503 or lost response is an unknown command outcome: retain the exact command identity for recovery. Administrative lookup is stateless and needs no command identity on retry. Browser filter failures use application/problem+json.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          },
+          "application/problem+json": {
+            "schema": {
+              "$ref": "catalog-workspace.openapi.json#/components/schemas/BrowserProblem"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "DraftBarcodeLookup": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "assignment",
+          "productId",
+          "productSku",
+          "productNames",
+          "productStatus",
+          "productVersion",
+          "variantSku",
+          "variantStatus"
+        ],
+        "properties": {
+          "assignment": {
+            "$ref": "#/components/schemas/DraftBarcode"
+          },
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "productSku": {
+            "type": "string"
+          },
+          "productNames": {
+            "$ref": "catalog-workspace.openapi.json#/components/schemas/ProductNames"
+          },
+          "productStatus": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "ACTIVE",
+              "INACTIVE",
+              "DISCONTINUED"
+            ]
+          },
+          "productVersion": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "variantSku": {
+            "type": "string"
+          },
+          "variantStatus": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "ACTIVE",
+              "INACTIVE",
+              "DISCONTINUED"
+            ]
+          }
+        }
+      },
+      "RetireDraftBarcodeInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        }
+      },
+      "DraftBarcodeInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "unitId",
+          "rawValue",
+          "symbology",
+          "reason"
+        ],
+        "properties": {
+          "unitId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "rawValue": {
+            "type": "string",
+            "pattern": "^[0-9]{12,13}$",
+            "description": "Exact 13 digits for EAN_13 or 12 for UPC_A; valid check digit required. No trimming or coercion."
+          },
+          "symbology": {
+            "type": "string",
+            "enum": [
+              "EAN_13",
+              "UPC_A"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        }
+      },
+      "DraftBarcode": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "variantId",
+          "unitId",
+          "symbology",
+          "rawValue",
+          "canonicalGtin14",
+          "baseFactor",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "variantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unitId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "symbology": {
+            "type": "string",
+            "enum": [
+              "EAN_13",
+              "UPC_A"
+            ]
+          },
+          "rawValue": {
+            "type": "string",
+            "pattern": "^[0-9]{12,13}$"
+          },
+          "canonicalGtin14": {
+            "type": "string",
+            "pattern": "^[0-9]{14}$"
+          },
+          "baseFactor": {
+            "type": "string",
+            "pattern": "^[0-9]+(\\.[0-9]+)?$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "ACTIVE",
+              "INACTIVE",
+              "RETIRED"
+            ]
+          }
+        }
+      },
+      "DraftBarcodes": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "variantId",
+          "productId",
+          "version",
+          "items"
+        ],
+        "properties": {
+          "variantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "items": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "$ref": "#/components/schemas/DraftBarcode"
+            }
+          }
+        }
+      },
+      "Problem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "message",
+          "fieldErrors",
+          "correlationId",
+          "retryable"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "maxItems": 0,
+            "items": {}
+          },
+          "correlationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "retryable": {
+            "type": "boolean"
+          }
+        }
+      },
+      "BarcodeCompletionInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "digits",
+          "symbology"
+        ],
+        "properties": {
+          "digits": {
+            "type": "string",
+            "pattern": "^[0-9]{11,12}$"
+          },
+          "symbology": {
+            "type": "string",
+            "enum": [
+              "EAN_13",
+              "UPC_A"
+            ]
+          }
+        },
+        "description": "EAN_13 requires exactly 12 supplied ASCII digits; UPC_A requires 11. No trimming or format inference."
+      },
+      "BarcodeIdentity": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "symbology",
+          "value",
+          "canonicalGtin14"
+        ],
+        "properties": {
+          "symbology": {
+            "type": "string",
+            "enum": [
+              "EAN_13",
+              "UPC_A"
+            ]
+          },
+          "value": {
+            "type": "string",
+            "pattern": "^[0-9]{12,13}$"
+          },
+          "canonicalGtin14": {
+            "type": "string",
+            "pattern": "^[0-9]{14}$"
+          }
+        }
+      }
+    }
+  }
+}

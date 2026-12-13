@@ -18,8 +18,10 @@ Stop and request clarification rather than guessing a legal rule, tax behavior, 
 
 ## Before changing code
 
+- Follow the approved [core-first roadmap](core-first-roadmap.md): implement core owner/backend operations with enough UI to exercise them, then optional enhancements, then polish. One substantial posting milestone is preferable to artificial counts of small screen features. Preserve the current batch and run mandatory posting/isolation/migration checks before claiming backend milestone completion.
+
 - Inspect the affected requirements, backend design, frontend design and shared contracts. Do not infer behavior from a screen or table name alone.
-- Confirm the repository's actual state. The current executable is a Java 21 Maven skeleton; Java 25 LTS, Spring Boot 4.1.1, PostgreSQL and React/TypeScript are approved design targets, not installed runtime capabilities.
+- Confirm the repository's actual state in source and implementation-status.md. The installed backend targets Java 25/Spring Boot 4.1.1 with PostgreSQL/Flyway and the frontend uses React/TypeScript; substantial catalog/pricing foundations exist, while operational inventory/checkout and production acceptance remain unfinished. Never infer runtime acceptance from a dependency or design document.
 - Identify the owning module and its public interface. Extend the owner instead of creating a second stock balance, customer/supplier ledger, payment record, settings store or authorization system.
 - Search for existing implementations, tests, migrations and conventions before adding new abstractions. Prefer a small coherent change over speculative infrastructure or broad refactoring.
 - State assumptions in durable documentation or tests when they affect behavior. Never claim that designed, mocked or documented functionality is implemented or verified.

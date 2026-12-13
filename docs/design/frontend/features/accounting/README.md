@@ -1,5 +1,7 @@
 # Accounting — frontend design
 
+> **Core-first delivery priority (8 December 2026):** C2/C3 operational cash, C4 AP, C5 AR; E1 full GL. Do not duplicate operational ledgers. See the [approved execution roadmap](../../../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 [Architecture](../../architecture.md) · [Interaction patterns](../../interaction-patterns.md) · [Requirements](../../../../features/accounting/README.md) · [Backend contract](../../../features/accounting/README.md)
 
 ## Rollout and baseline

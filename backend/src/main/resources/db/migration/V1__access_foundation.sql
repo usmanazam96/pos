@@ -1,4 +1,4 @@
-create table if not exists app_user (
+create table app_user (
   id uuid primary key,
   username varchar(254) not null unique,
   display_name varchar(200) not null,
@@ -6,31 +6,31 @@ create table if not exists app_user (
   enabled boolean not null
 );
 
-create table if not exists business (
+create table business (
   id uuid primary key,
   name varchar(200) not null
 );
 
-create table if not exists branch (
+create table branch (
   id uuid primary key,
   business_id uuid not null references business(id),
   name varchar(200) not null
 );
 
-create table if not exists app_user_business (
+create table app_user_business (
   user_id uuid not null references app_user(id),
   business_id uuid not null references business(id),
   authorization_epoch bigint not null default 0,
   primary key (user_id, business_id)
 );
 
-create table if not exists app_user_branch (
+create table app_user_branch (
   user_id uuid not null references app_user(id),
   branch_id uuid not null references branch(id),
   primary key (user_id, branch_id)
 );
 
-create table if not exists access_permission (
+create table access_permission (
   code varchar(120) primary key,
   resource varchar(80) not null,
   action varchar(80) not null,
@@ -39,7 +39,7 @@ create table if not exists access_permission (
   delegation_class varchar(50) not null
 );
 
-create table if not exists access_role (
+create table access_role (
   id uuid primary key,
   business_id uuid not null references business(id),
   name varchar(120) not null,
@@ -48,13 +48,13 @@ create table if not exists access_role (
   unique (business_id, name)
 );
 
-create table if not exists access_role_permission (
+create table access_role_permission (
   role_id uuid not null references access_role(id),
   permission_code varchar(120) not null references access_permission(code),
   primary key (role_id, permission_code)
 );
 
-create table if not exists user_role_grant (
+create table user_role_grant (
   id uuid primary key,
   user_id uuid not null references app_user(id),
   role_id uuid not null references access_role(id),
@@ -70,13 +70,13 @@ create table if not exists user_role_grant (
   check (effective_to is null or effective_to > effective_from)
 );
 
-create index if not exists idx_user_role_grant_live
+create index idx_user_role_grant_live
   on user_role_grant(user_id, effective_from, effective_to);
 
-create index if not exists idx_user_role_grant_branch
+create index idx_user_role_grant_branch
   on user_role_grant(branch_id, user_id);
 
-create table if not exists browser_session (
+create table browser_session (
   session_id_digest varchar(43) primary key,
   user_id uuid not null references app_user(id),
   csrf_token_digest varchar(43) not null,

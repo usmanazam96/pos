@@ -1,5 +1,7 @@
 # Shared backend architecture and implementation contracts
 
+Implementation sequencing follows the [core-first roadmap](../core-first-roadmap.md): core owner transactions before optional enhancements and polish. The transaction/locking, isolation, evidence and acceptance contracts here remain mandatory throughout; sequencing is not permission to defer correctness.
+
 ## Status and technology baseline
 
 Proposed implementation for [all feature designs](README.md): **Java 25 LTS and Spring Boot 4.1.1**, with Boot-managed Spring Framework 7.0.x, Spring MVC, Spring Security, Jakarta Validation, PostgreSQL and Flyway. This is the shared version baseline for every feature. Use JPA for aggregate persistence and explicit SQL for constrained updates, ledger projections and locking where clearer. Use Maven module/package boundaries and architecture tests; do not introduce microservices or a broker merely to separate features.
@@ -130,6 +132,8 @@ For a simple safe Phase 1 recall boundary, all eligibility-sensitive operations 
 Empty stock/planning pools still need locks: upsert a uniquely keyed scope row, then lock it; do not lock only currently existing balance rows. Lot expiry is rechecked with current branch date inside posting, independent of scheduled alerts. Safety/status fields are not presentation fields.
 
 ## External effects, events and recovery
+
+Implementation status: the internal [transactional outbox foundation](../../backend/README.md#transactional-outbox-foundation) now atomically enqueues one reference-only workspace-selection schema and provides bounded, tenant-scoped leases, token fencing, retries and terminal dead letters. No scheduled publisher, external delivery adapter, consumer inbox, worker authorization or monitoring is installed, and PostgreSQL concurrency acceptance is pending. The contract below remains the release target, not a claim of installed end-to-end delivery.
 
 Outbox row and business commit are atomic. A leased publisher delivers at least once; a consumer writes `(consumer,event_id)` inbox receipt and projection/side effect intent in its own transaction. External providers need their own stable request key and reconciliation; an inbox cannot guarantee exactly-once physical printing, money capture or message delivery.
 

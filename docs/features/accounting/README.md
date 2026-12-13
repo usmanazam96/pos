@@ -1,5 +1,7 @@
 # Accounting (light ERP)
 
+> **Core-first delivery priority (8 December 2026):** C2/C3 operational cash, C4 AP, C5 AR; E1 full GL. Do not duplicate operational ledgers. See the [approved execution roadmap](../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 ## Scope and rollout
 
 Provide a branch-aware, PKR-denominated operational ledger for a generic Pakistan POS. Phase 1 POS/purchasing/credit own cash close and operational party subledgers; inventory captures valuation and cost snapshots. Phase 2 adds (1) chart of accounts and immutable balanced journals, (2) expenses and reconciled supplier/customer control accounts, then (3) bank reconciliation and financial reports. POS sales, returns, purchases and payments post from their finalized source documents; accounting is not a second sales-entry system or costing engine. Consume inventory-owned cost events for inventory/COGS posting; defer fixed assets, alternative advanced costing methods, multi-currency, automated bank feeds and statutory tax filing. Tax rates, withholding and account mappings must be configurable rather than assumed universal across provinces or businesses.

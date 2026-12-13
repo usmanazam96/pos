@@ -1,6 +1,10 @@
 # Backend design index
 
-This folder translates the [feature requirements](../README.md) into a proposed backend implementation. These are design documents, not implemented APIs, migrations or tested runtime guarantees. The current project is a Java 21 Maven skeleton.
+Installed first C1 prerequisite: [branch region and inventory location ownership](contracts/operational-branch-setup.md), verified with 872 backend regression and 13 PostgreSQL tests on 9 December. It adds no stock movements/opening posting or checkout; continue the roadmap rather than treating setup as completion of C1.
+
+**Implementation priority:** the [core-first roadmap](../core-first-roadmap.md) now governs all 33 areas. Build persistent authorized owner workflows and atomic transaction/recovery behavior before optional screens. Next milestone is C1 inventory/opening stock with catalog/policy prerequisites; C2 is atomic cash sale. See [actual status](../implementation-status.md) for installed versus pending work.
+
+This folder translates the [feature requirements](../README.md) into a proposed backend implementation. These are design documents, not evidence that every API, migration or runtime guarantee is installed. The Java 25 / Spring Boot backend now has limited access, PostgreSQL/Flyway, transactional context-selection audit/outbox, internal local command receipts, encrypted recovery chunks with signed inventories/manifests, bounded wire/archive encoding, internal publication/preflight/reconciliation/metrics/retention checks, catalog conversion/tracking/actual-weight/price-resolution rules, and a [draft catalog workspace with persistent variants, mappings and tracking policies](contracts/catalog-workspace.md); see [backend implementation status](../../backend/README.md) for exact scope and pending PostgreSQL/recovery acceptance.
 
 Start with [shared architecture and contracts](architecture.md). It defines ownership, persistence, API conventions, transaction boundaries, security and delivery gates for every feature below. Each feature links back to its requirements and supplies backend components, tables, endpoints, concurrency rules and tests to implement.
 

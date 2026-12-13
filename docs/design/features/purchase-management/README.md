@@ -1,5 +1,7 @@
 # Purchase management backend design
 
+> **Core-first delivery priority (8 December 2026):** C4 procurement, partial receipts, invoice/return/AP ownership; E1 extra automation. See the [approved execution roadmap](../../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 [Requirements](../../../features/purchase-management/README.md) · [Shared architecture](../../architecture.md)
 
 The [owner handoff contracts](../../contracts/owner-handoffs.md) define purchase-owned settlement effects and repair supplier-claim credit/replacement verification. Claim acceptance alone cannot reduce AP or receive stock; preserve the original receipt/claim entitlement and return immutable owner sources after authorized posting.

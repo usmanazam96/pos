@@ -1,5 +1,6 @@
+import { inventoryText } from '../../locales/en/inventory'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
+import { ReactNode, useEffect, useState } from 'react'
 import { BrowserContext } from '../../api/browserSession'
 import { CurrentAccessError, getCurrentAccess } from '../../api/currentAccess'
 import { accessMessages as messages } from '../../locales/en/access'
@@ -8,9 +9,10 @@ interface CurrentAccessPanelProps {
   context: BrowserContext
   onSessionExpired: () => void
   onContextRequired: () => void
+  children?: (access: import('../../api/currentAccess').CurrentAccess) => ReactNode
 }
 
-export function CurrentAccessPanel({ context, onSessionExpired, onContextRequired }: CurrentAccessPanelProps) {
+export function CurrentAccessPanel({ context, onSessionExpired, onContextRequired, children }: CurrentAccessPanelProps) {
   const queryClient = useQueryClient()
   const [online, setOnline] = useState(navigator.onLine)
   useEffect(() => {
@@ -62,6 +64,15 @@ export function CurrentAccessPanel({ context, onSessionExpired, onContextRequire
                   <ul>{access.data.permissions.map(permission => <li key={permission}><code>{permission}</code></li>)}</ul>
                 )}
                 <p>{messages.advisory}</p>
+                {access.data.permissions.some(permission => permission.startsWith('catalog.')) && (
+                  <p><a href="/app/catalog">Open catalog workspace</a></p>
+                )}
+                {access.data.permissions.some(permission => permission.startsWith('inventory.') || permission === 'settings.regional.manage') && (
+                  <p><a href="/app/inventory">{inventoryText.navigation}</a></p>
+                )}
+                {access.data.permissions.some(permission => permission.startsWith('pos.cash.')) && <p><a href="/app/pos">Open cash-sale workspace</a></p>}
+                {access.data.permissions.some(permission => permission.startsWith('hardware.')) && <p><a href="/app/hardware">Open receipt-device workspace</a></p>}
+                {children?.(access.data)}
               </>
             )}
       <button type="button" disabled={!online || access.isFetching} onClick={() => void access.refetch()}>

@@ -1,5 +1,7 @@
 # Product presentation frontend design
 
+> **Core-first delivery priority (8 December 2026):** C2 receipt identity and essential blocked/shortage cues; P1 decorative presentation. See the [approved execution roadmap](../../../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 [Requirements](../../../../features/product-presentation/README.md) · [Backend](../../../features/product-presentation/README.md)
 [Architecture](../../architecture.md) · [Interaction patterns](../../interaction-patterns.md)
 

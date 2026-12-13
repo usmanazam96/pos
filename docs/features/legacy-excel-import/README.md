@@ -1,5 +1,7 @@
 # Legacy system migration and batch Excel import
 
+> **Core-first delivery priority (8 December 2026):** C6 reviewed cutover through core owners; E1 extra sources/templates. See the [approved execution roadmap](../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 ## Scope
 Phase 1 onboarding imports legacy Excel exports into staged, reviewable batches, not directly into live tables. Support `.xlsx`; convert older `.xls` files before upload. Provide downloadable versioned templates, sample rows and a column-mapping wizard. Import batches are separate from physical inventory batches/lots. Initially retain historical invoices as read-only references: do not replay their sales, tax, payments or stock. Full transaction-history and payroll migration are outside this importer.
 

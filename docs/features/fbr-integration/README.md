@@ -1,5 +1,7 @@
 # FBR integration (future, regulation-gated)
 
+> **Core-first delivery priority (8 December 2026):** Mandatory before legally required trading after verified applicability; otherwise conditional/disabled. See the [approved execution roadmap](../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 ## Scope and boundaries
 Prepare an optional adapter for any applicable Pakistan Federal Board of Revenue (FBR) invoicing or reporting integration. No endpoint, credential format, fiscal classification, tax rate, invoice numbering scheme, payload field, response code, rollout date or legal obligation is asserted here. Implementation and activation require verified current official requirements and written review by qualified local tax/legal and product owners for each business and store category. Until then, existing receipts must not claim FBR certification or successful submission.
 

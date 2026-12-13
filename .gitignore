@@ -51,6 +51,7 @@ coverage/
 /frontend/vite.config.d.ts
 
 ### Local environment and secrets ###
+.tools/
 .env
 .env.*
 !.env.example

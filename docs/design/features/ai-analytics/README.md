@@ -1,5 +1,7 @@
 # AI analytics — backend design
 
+> **Core-first delivery priority (8 December 2026):** E2 after reliable audited operational history; no prerequisite for core posting. See the [approved execution roadmap](../../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 ## Scope and architecture
 - Proposed advisory analytics implementation; [requirements](../../../features/ai-analytics/README.md) and [shared architecture](../../architecture.md) define scope.
 - Runtime follows the shared architecture baseline for Java and Spring versions; Spring Boot modular monolith, PostgreSQL and Flyway; scheduled analytics workers use read-only reporting ports and separate resource budgets.

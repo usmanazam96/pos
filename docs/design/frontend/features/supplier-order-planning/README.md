@@ -1,5 +1,7 @@
 # Supplier order planning — frontend design
 
+> **Core-first delivery priority (8 December 2026):** C4 manual reviewed demand; E1 history/threshold planning after reliable stock and sales. See the [approved execution roadmap](../../../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 [Architecture](../../architecture.md) · [Interaction patterns](../../interaction-patterns.md) · [Requirements](../../../../features/supplier-order-planning/README.md) · [Backend contract](../../../features/supplier-order-planning/README.md)
 
 ## Boundary and baseline

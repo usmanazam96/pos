@@ -1,5 +1,7 @@
 # Customer Management
 
+> **Core-first delivery priority (8 December 2026):** C2 minimal walk-in treatment; C5 customer accounts; E1 loyalty/marketing. See the [approved execution roadmap](../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 ## Scope
 Manage walk-in and registered retail/wholesale customers, contacts, addresses, price tiers and consent. Store customer identity once for POS and credit; do not require registration for cash sales. Customer balances are derived from the credit ledger, not editable customer fields.
 

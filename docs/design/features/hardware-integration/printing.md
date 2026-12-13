@@ -1,5 +1,7 @@
 # Printer profiles, paper sizes and document rendering
 
+Installed bounded owner: [device profile and independent commissioning-evidence review](../../contracts/device-profile-reviews.md). This records operator evidence for fixed manual presets; runtime bindings, operator commissioning UI and physical acceptance remain separate. See status for actual verification.
+
 [Hardware backend](README.md) · [Hardware requirements](../../../features/hardware-integration/README.md) · [Hardware frontend](../../frontend/features/hardware-integration/README.md) · [Barcode backend](../barcode-system/README.md)
 
 ## Decision and compatibility boundary

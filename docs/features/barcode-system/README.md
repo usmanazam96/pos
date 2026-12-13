@@ -1,6 +1,21 @@
 # Barcode System
 
+Installed gated catalog lifecycle: [activation and active identifiers](../../design/contracts/catalog-lifecycle.md) now provides atomic activation/reactivation/withdrawal, permanent reservation/publication/retirement and current identity resolution with immutable history. **Production activation remains blocked:** the real tax and compliance owners are not installed; both production bindings deny readiness. Positive transaction tests use test-only owner substitutes. This is not checkout, stock eligibility or C1 completion.
+
+
+> **Core-first delivery priority (8 December 2026):** C1 active identifiers, C2 operational scans, C6 necessary labels; P1 extra layouts. See the [approved execution roadmap](../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
+Draft assignments now offer saved base/mapped unit selection by code and factor, retaining manual UUID input. Choice selection preserves barcode/reason fields and reviewed write revisions; backend assignment eligibility remains authoritative. See [saved unit picker](../../design/contracts/catalog-draft-barcodes.md#saved-unit-picker).
+
+Administrative lookup now supports opening the resolved variant's current setup without copying its UUID. The action protects dirty barcode edits and unknown commands; retired codes remain inspectable and reserved. It uses existing catalog reads and does not implement operational scan-to-cart behavior.
+
+The installed [check-digit calculator](../../design/contracts/barcode-check-digit.md) completes supplied EAN-13/UPC-A data digits through a stateless server read. It preserves leading zeros and does not allocate, reserve, assign or print identifiers. Operational barcode generation and scanner workflows below remain separate scope.
+
 ## Scope
+
+Administrative [lookup by code](../../design/contracts/catalog-draft-barcodes.md#administrative-lookup-by-code) is now installed: live catalog/barcode readers can find the current product identity and captured assignment in their business, including RETIRED records and equivalent UPC/EAN forms. This is not the operational scan-to-workflow resolver described below.
+
+Installed subset: the [catalog barcode checker](../../design/contracts/catalog-workspace.md#barcode-syntax-validation) validates EAN-13/UPC-A syntax and check digits. [Draft assignments](../../design/contracts/catalog-draft-barcodes.md) persist codes against draft variants/units with business-wide canonical reservation, captured conversion, permissions and transactional evidence. Immediate draft retirement preserves assignments and code reservations. Active/effective-dated lifecycle, code reuse, scanner normalization, resolution, internal allocation, GS1 parsing and printing remain design requirements.
 Encode, assign, scan and print barcode labels for catalog variants and selling packs in a generic Pakistani retail/wholesale setting. Support manufacturer barcodes and internal labels; do not assume regulated pharmaceutical codes. Catalog owns barcode assignments and unit mappings; inventory owns stock and POS owns transactions.
 
 ## Workflows

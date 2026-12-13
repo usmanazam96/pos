@@ -1,0 +1,4678 @@
+{
+  "openapi": "3.1.0",
+  "jsonSchemaDialect": "https://spec.openapis.org/oas/3.1/dialect/base",
+  "info": {
+    "title": "Implemented catalog workspace API",
+    "version": "0.1.0",
+    "description": "The 36 installed CatalogController routes (7 POST, 6 PATCH, 2 PUT, 21 GET) cover masters, draft products/variants, transactional catalog-only product discovery, metadata replacements, unit mappings, conversion previews, tracking policies and history. Discovery is organization-authorized CATALOG/DRAFT browsing and English/Urdu name, maintained exact/prefix search aliases, literal case-sensitive manufacturer part numbers or exact product/variant SKU matching; it has exact classification filters, bounded authenticated keyset pages, no auto-selection, and no price/stock/eligibility enrichment. POS/STOCK search, barcode resolution, activation, variant lifecycle, pricing, imports and durable operation recovery are not installed. Verified browser sessions supply tenant/actor authority, never client selectors. Commands require exact Origin, current X-CSRF-Token and Idempotency-Key; reads require organization catalog.read and catalog.manage for discovery, while writes/history retain their operation-specific grants. All responses are no-store and Vary: Cookie. Search 429 includes Retry-After, and search 503 is a retryable read with no idempotency-key replay instruction; command CATALOG_UNAVAILABLE semantics remain unchanged. Product/mapping/policy detail and preview use REPEATABLE READ; master/history pages remain live READ COMMITTED. The executable OpenAPI describes this exact installed subset. Framework failures outside these adapters have no new contract"
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Same-origin HTTPS deployment; paths below include /api/v1/catalog."
+    }
+  ],
+  "security": [
+    {
+      "browserSession": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Catalog",
+      "description": "Tenant-wide administrative catalog workspace, not a POS search or sale-eligibility API."
+    }
+  ],
+  "paths": {
+    "/api/v1/catalog/manufacturers/{id}/status": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Id"
+        }
+      ],
+      "patch": {
+        "operationId": "setManufacturerStatus",
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Change manufacturers master status",
+        "description": "Organization catalog.manage required, including on replay. No query parameters. Closed explicit boolean active and normalized required reason; numeric/string flags are rejected. If-Match is this master's reviewed version. Only active/version/updated time change; no cascade or conversion/identity edit. Master READY is not product activation. A fresh no-op returns MASTER_STATUS_UNCHANGED; stale versions return VERSION_CONFLICT. Status/history/audit/outbox/receipt commit atomically. Same-key replay returns the original result after later edits.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/CsrfToken"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MasterStatusInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Updated"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/brands/{id}/status": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Id"
+        }
+      ],
+      "patch": {
+        "operationId": "setBrandStatus",
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Change brands master status",
+        "description": "Organization catalog.manage required, including on replay. No query parameters. Closed explicit boolean active and normalized required reason; numeric/string flags are rejected. If-Match is this master's reviewed version. Only active/version/updated time change; no cascade or conversion/identity edit. Master READY is not product activation. A fresh no-op returns MASTER_STATUS_UNCHANGED; stale versions return VERSION_CONFLICT. Status/history/audit/outbox/receipt commit atomically. Same-key replay returns the original result after later edits.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/CsrfToken"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MasterStatusInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Updated"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/categories/{id}/status": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Id"
+        }
+      ],
+      "patch": {
+        "operationId": "setCategoryStatus",
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Change categories master status",
+        "description": "Organization catalog.manage required, including on replay. No query parameters. Closed explicit boolean active and normalized required reason; numeric/string flags are rejected. If-Match is this master's reviewed version. Only active/version/updated time change; no cascade or conversion/identity edit. Master READY is not product activation. A fresh no-op returns MASTER_STATUS_UNCHANGED; stale versions return VERSION_CONFLICT. Status/history/audit/outbox/receipt commit atomically. Same-key replay returns the original result after later edits.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/CsrfToken"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MasterStatusInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Updated"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/units/{id}/status": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Id"
+        }
+      ],
+      "patch": {
+        "operationId": "setUnitStatus",
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Change units master status",
+        "description": "Organization catalog.manage plus catalog.units.manage required, including on replay. No query parameters. Closed explicit boolean active and normalized required reason; numeric/string flags are rejected. If-Match is this master's reviewed version. Only active/version/updated time change; no cascade or conversion/identity edit. Master READY is not product activation. A fresh no-op returns MASTER_STATUS_UNCHANGED; stale versions return VERSION_CONFLICT. Status/history/audit/outbox/receipt commit atomically. Same-key replay returns the original result after later edits.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/CsrfToken"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MasterStatusInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Updated"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/variants/{id}/setup-review": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Id"
+        }
+      ],
+      "get": {
+        "operationId": "reviewVariantSetup",
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Review saved variant configuration",
+        "description": "Organization catalog.read required. Accepts no query parameters. REPEATABLE READ snapshot of parent revision, catalog references, base unit, up to 50 explicit mappings/current unit masters and optional tracking policy. Existing conversion/precision and tracking rules are rechecked without writes. NOT_CONFIGURED is absence, not a universal activation failure; sale/purchase use depends on owning workflow. TRADING_READINESS is always NOT_ASSESSED and activationAvailable is false. Prices, barcodes, tax, compliance, stock and first-use guards are not assessed. This diagnostic never replaces write-editor ETags or authorizes trading.",
+        "responses": {
+          "200": {
+            "description": "Eight explicit diagnostic checks; parent product revision supplies version and ETag. No Location.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/VaryCookie"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VariantSetupReview"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ContextRequired"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/barcodes/validate": {
+      "post": {
+        "operationId": "validateBarcode",
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Validate EAN-13 or UPC-A syntax and checksum",
+        "description": "Organization catalog.read required. Stateless advisory validation; no assignment, allocation-rights check, lookup or activation. Exact ASCII digits only, no trimming, prefixes or scanner terminators. Valid values are left-padded to canonical GTIN-14. POST keeps barcode data out of URLs. No Idempotency-Key, If-Match or Operation-Id; retrying has no business side effects. No query parameters accepted.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/CsrfToken"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BarcodeValidationInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Syntax and checksum valid; no business eligibility implied.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/VaryCookie"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BarcodeValidationResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/ContextRequired"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/manufacturers": {
+      "get": {
+        "operationId": "manufacturers",
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "List manufacturers",
+        "description": "Administrative literal, case-insensitive substring search of displayName only; not legalName or code. Sorted by creation time descending, then UUID descending. Only the documented query parameters are accepted, once each.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Q"
+          },
+          {
+            "$ref": "#/components/parameters/Active"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "$ref": "#/components/parameters/Cursor"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/MasterPage"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/ContextRequired"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createManufacturer",
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Create a manufacturer",
+        "description": "Creates a READY master at version 0. Missing active defaults to false. Manufacturer codes are unique within the tenant after identity normalization. No query parameters are accepted.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/CsrfToken"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManufacturerInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "$ref": "#/components/responses/Created"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/brands": {
+      "get": {
+        "operationId": "brands",
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "List brands",
+        "description": "Administrative literal, case-insensitive substring search of name. No manufacturer filter. Sorted by creation time descending, then UUID descending. Only documented query parameters are accepted, once each.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Q"
+          },
+          {
+            "$ref": "#/components/parameters/Active"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "$ref": "#/components/parameters/Cursor"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/MasterPage"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/ContextRequired"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createBrand",
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Create a brand",
+        "description": "Creates an active READY master at version 0, optionally linked to a manufacturer in the same tenant. No query parameters are accepted.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/CsrfToken"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BrandInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "$ref": "#/components/responses/Created"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/categories": {
+      "get": {
+        "operationId": "categories",
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "List category roots or immediate children",
+        "description": "Without parentId returns roots only, not the whole tree. With parentId returns that category's immediate children; a missing parent returns 404 NOT_FOUND. q is a literal, case-insensitive substring of name within that level. Sorted by creation time descending, then UUID descending. Only documented query parameters are accepted, once each.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Q"
+          },
+          {
+            "$ref": "#/components/parameters/Active"
+          },
+          {
+            "$ref": "#/components/parameters/ParentId"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "$ref": "#/components/parameters/Cursor"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/MasterPage"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ContextRequired"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createCategory",
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Create a category",
+        "description": "Creates an active READY master at version 0. Omitted or null parentId creates a root. A non-null reason is rejected on create. Category paths have at most 32 levels. No query parameters are accepted.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/CsrfToken"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CategoryInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "$ref": "#/components/responses/Created"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/units": {
+      "get": {
+        "operationId": "units",
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "List units",
+        "description": "Administrative literal, case-insensitive substring search of code. No dimension filter. Sorted by creation time descending, then UUID descending. Only documented query parameters are accepted, once each.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Q"
+          },
+          {
+            "$ref": "#/components/parameters/Active"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "$ref": "#/components/parameters/Cursor"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/MasterPage"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/ContextRequired"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createUnit",
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Create a unit with explicit dimension and quantity semantics",
+        "description": "Requires catalog.manage and catalog.units.manage. Creates an active READY master at version 0. Dimension is supplied explicitly, never inferred from a UUID or code. Missing precision defaults to 0; missing fractionalAllowed defaults to false. No conversion or base-unit assignment is performed. No query parameters are accepted.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/CsrfToken"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnitInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "$ref": "#/components/responses/Created"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/products": {
+      "get": {
+        "operationId": "products",
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Browse and find draft products",
+        "description": "Catalog-only CATALOG/DRAFT discovery with exact SKU, English/Urdu name/alias and literal case-sensitive manufacturer part-number exact/prefix matching. Substring/fuzzy candidates apply only to names, never part numbers. Product SKU hits expand to variants or a no-variant root; variant SKU hits return only that variant; bilingual name matches deduplicate to one best row per subject. Classification filters are exact. Results are advisory identities without write ETags, prices, stock or eligibility. Cursors are scope-bound keyset navigation, not MVCC snapshots.",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "context",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "CATALOG"
+              ],
+              "default": "CATALOG"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "DRAFT"
+              ],
+              "default": "DRAFT"
+            }
+          },
+          {
+            "name": "categoryId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Uuid"
+            }
+          },
+          {
+            "name": "manufacturerId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Uuid"
+            }
+          },
+          {
+            "name": "brandId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Uuid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 4096
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Complete bounded discovery page; no page ETag.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/VaryCookie"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductDiscoveryPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "description": "CATALOG_SEARCH_THROTTLED. Retry the read after the indicated delay; no command or idempotency replay is involved.",
+            "headers": {
+              "Retry-After": {
+                "description": "Whole seconds before another search attempt is accepted.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/VaryCookie"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogProblem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "CATALOG_SEARCH_UNAVAILABLE. A retryable read failure, not an unknown command outcome; manually retry the search.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/VaryCookie"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createProduct",
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Create a draft product",
+        "description": "Creates DRAFT version 0 with no variants initially; add immutable draft identities through POST /api/v1/catalog/products/{id}/variants. SKU is unique across the tenant's product and variant namespace after identity normalization; SKU and type are immutable in this slice. References must exist within the tenant. A brand linked to a manufacturer requires the same manufacturerId on the product. No reason or query parameters are accepted.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/CsrfToken"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "$ref": "#/components/responses/Created"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/manufacturers/{id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Id"
+        }
+      ],
+      "get": {
+        "operationId": "manufacturer",
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Read a manufacturer",
+        "description": "Returns kind MANUFACTURER with names.legal and names.display. No query parameters are accepted.",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/MasterDetail"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ContextRequired"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/brands/{id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Id"
+        }
+      ],
+      "get": {
+        "operationId": "brand",
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Read a brand",
+        "description": "Returns kind BRAND with names.en and nullable manufacturerId. No query parameters are accepted.",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/MasterDetail"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ContextRequired"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/categories/{id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Id"
+        }
+      ],
+      "get": {
+        "operationId": "category",
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Read a category",
+        "description": "Returns kind CATEGORY, names.en, nullable parentId and pathIds from root through this category inclusive. No query parameters are accepted.",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/MasterDetail"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ContextRequired"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateCategory",
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Replace category name and parent",
+        "description": "Not JSON Merge Patch: name and reason are required. Omitted or null parentId moves the category to the root; it does not preserve the old parent. Preserves active. Rejects cycles and moves exceeding 32 levels including descendants. Successful new commands increment version by one; receipt replays return the original result. No query parameters are accepted.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/CsrfToken"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CategoryReplacement"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Updated"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/units/{id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Id"
+        }
+      ],
+      "get": {
+        "operationId": "unit",
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Read a unit",
+        "description": "Returns kind UNIT, names.en equal to code, explicit dimension, precision and fractionalAllowed. No query parameters are accepted.",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/MasterDetail"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ContextRequired"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/products/{id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Id"
+        }
+      ],
+      "get": {
+        "operationId": "product",
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Read a draft product",
+        "description": "Administrative projection with all immutable draft variants, ordered by creation time ascending then UUID ascending, at most 200 and never truncated. REPEATABLE READ keeps the product revision/ETag and children consistent. No cost, stock, tax or trading authority. No query parameters are accepted, including branchId.",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ProductDetail"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ContextRequired"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateProduct",
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Replace all editable descriptive product fields",
+        "description": "Not JSON Merge Patch: requires names, categoryId and reason. The names map replaces all prior translations. Omitted or null manufacturerId and brandId clear the references; omitted or null description clears it to an empty string. SKU, type, inventoryPolicy, variants and status cannot be submitted. References must be tenant-local; a manufacturer-linked brand must agree with manufacturerId. Remains DRAFT. New commands increment version by one; replays return the original command result. No query parameters are accepted.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/CsrfToken"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductMetadata"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Updated"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/products/{id}/variants": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Id"
+        }
+      ],
+      "post": {
+        "operationId": "createVariant",
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Create an immutable draft variant identity",
+        "description": "Requires organization catalog.manage only, with tenant authority from the verified browser session. If-Match is the parent product version, not a variant version. The parent must be DRAFT. Requires a separate tenant-wide unique SKU, nonnull attributes ({} is allowed for one default combination per product), and a tenant-local active base unit. No tracking, sale/purchase flags, conversions, prices, activation, reason or query parameters are accepted. New creation advances the parent version by one and returns the variant id, version 0 and DRAFT, Location /api/v1/catalog/variants/{id} and ETag \"0\". Reload the product to obtain its new ETag before another edit/addition. An authorized same-key replay with identical normalized input and the original parent If-Match returns the exact original 201 result, Location and ETag even after the parent changes; it does not advance the parent again. A product has at most 200 variants; exceeding this returns 409 VARIANT_LIMIT_REACHED, never truncation. Duplicate canonical attribute combinations return 409 VARIANT_COMBINATION_CONFLICT; non-DRAFT parents return 409 INVALID_PRODUCT_STATE; duplicate product/variant SKUs return 409 SKU_CONFLICT. Cross-tenant product/unit references return 404 NOT_FOUND. Parent history gains one UPDATED event with version and variantAdded (the immutable new Variant projection), safeReason Draft variant created. No separate variant history route is installed.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/CsrfToken"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VariantInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "$ref": "#/components/responses/Created"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/variants/{id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Id"
+        }
+      ],
+      "get": {
+        "operationId": "variant",
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Read an immutable draft variant identity",
+        "description": "Requires catalog.read in the verified browser tenant. Returns the exact Variant projection with DRAFT status and version 0, ETag \"0\", Cache-Control: no-store and Vary: Cookie. No query parameters are accepted, including branchId. No tracking, conversion, price, sale/purchase eligibility or lifecycle authority is implied; no variant edit/history route is installed.",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/VariantDetail"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ContextRequired"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/variants/{id}/tracking-policy": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Id"
+        }
+      ],
+      "get": {
+        "operationId": "variantTracking",
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Read an optional persisted draft tracking policy",
+        "description": "Requires organization catalog.read in the verified browser tenant. No query parameters accepted. REPEATABLE READ keeps the parent revision and policy coherent. version and ETag are the parent product revision; policy is null until explicitly configured, with no defaults/backfill. Nested policy identity/version are independent; immutable Variant projections remain unchanged. This is not lot/serial identity or stock eligibility.",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/VariantTracking"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ContextRequired"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      },
+      "put": {
+        "operationId": "setVariantTracking",
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Create or fully replace a draft tracking policy",
+        "description": "Requires organization catalog.manage, including replay; catalog.units.manage is not required. No query parameters. If-Match is the parent product revision. Parent and variant must be DRAFT. Full explicit input, required normalized reason, no defaults. Validates owner-loaded product type, active base unit, declared baseKind and bounded mapping masters in batched reads. COUNT permits explicit PIECE or PACK, never code guessing; physical kinds must match dimension and canonical codes. Reuses TrackingPolicy: expiry requires lots; services require NONE, no expiry/shelf life/variable weight and zero thresholds; serial requires nonfractional PIECE; variable weight requires fractional stocked MASS with precision above zero. Serial mappings must have whole effective quantities and integer factors; variable-weight policies forbid COUNT fixed-pack mappings even when disabled. Mapping writes/previews enforce the saved policy too. A marked policy or any marked mapping blocks create/replacement with TRACKING_MIGRATION_REQUIRED. New policy ID is stable, version 0, historicalUsed=false; replacements preserve ID and increment policy version. Every success advances the parent once. Returns 200 MutationResult parent product id, expected parent revision + 1, DRAFT and parent ETag, no Location. Authorized same-key replay preserves that original result after later edits; receipt input binds variant, parent/version and normalized reason. History records exactly version and trackingPolicy, before null/previous and after new settings, caller reason, atomically with audit/outbox/receipt. No arrays or variant history route. No historical marking API, approved migration, actual lot/serial processing, stock, warranty, loose-sale, actual-weight capture, activation or UI.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/CsrfToken"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VariantTrackingInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/VariantTrackingSet"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/VariantTrackingConflict"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "422": {
+            "$ref": "#/components/responses/VariantTrackingInvalid"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/variants/{id}/units": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Id"
+        }
+      ],
+      "get": {
+        "operationId": "variantUnits",
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Read the complete draft variant-unit mapping collection",
+        "description": "Requires organization catalog.read in the verified browser tenant. No query parameters are accepted, including limit, cursor or branchId. Returns VariantUnits with the parent product revision as version and ETag, and at most 50 complete mappings ordered by unitId ascending, never truncated. REPEATABLE READ keeps parent, mapping rows and unit-master state consistent. Initially empty: no implicit base mapping or backfill exists; the base unit needs an explicit PUT with factor 1. Immutable Variant identity and product child variants are unchanged and contain no mapping enrichment. No sale/purchase/stock eligibility is implied.",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/VariantUnits"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ContextRequired"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/variants/{id}/units/{unitId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Id"
+        },
+        {
+          "$ref": "#/components/parameters/UnitId"
+        }
+      ],
+      "put": {
+        "operationId": "setVariantUnit",
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Create or fully replace a draft variant-unit mapping",
+        "description": "Requires both organization catalog.manage and catalog.units.manage on initial execution and receipt replay. No query parameters are accepted. If-Match is the parent product revision from GET units or product detail, never the immutable variant or mapping revision. Both parent and variant must be DRAFT. Replaces factor and all three explicit flags; both saleAllowed and purchaseAllowed may be false to disable a draft mapping, not activate or authorize trading. New mappings get a stable UUID, version 0 and historicalUsed=false; replacements retain the ID and increment mapping version. Each new command advances the parent revision exactly once, even when factor/flags are unchanged. Returns 200 MutationResult with parent product id, expected parent revision + 1 and DRAFT, the same parent ETag and no Location, including on create. Reload the collection for mapping ID/version and current parent revision. Receipts bind parent identity/version and normalized input including variant and unit IDs. Decimal 6.00 and 6 and normalized reason text express the same intent. Authorized same-key replay with the original parent If-Match preserves the original 200 result and ETag after later changes, with no extra revision/evidence. Parent history gains exactly version and unitMapping (before null/new or previous VariantUnit, after new VariantUnit), with the caller's normalized reason, no arrays or variant history route. No implicit base mapping/backfill; base-to-itself requires factor 1. Saved tracking policy is enforced: serial requires whole effective mapping quantities/integer factors; variable-weight policies forbid COUNT packs even when disabled. No pack hierarchies, actual weight/lot/serial handling, pricing or document posting.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/CsrfToken"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VariantUnitInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/VariantUnitSet"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/VariantUnitConflict"
+          },
+          "412": {
+            "$ref": "#/components/responses/PreconditionFailed"
+          },
+          "422": {
+            "$ref": "#/components/responses/VariantUnitInvalid"
+          },
+          "428": {
+            "$ref": "#/components/responses/PreconditionRequired"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/variants/{id}/units/{unitId}/conversion": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Id"
+        },
+        {
+          "$ref": "#/components/parameters/UnitId"
+        }
+      ],
+      "get": {
+        "operationId": "previewConversion",
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Preview an exact conversion through a persisted draft mapping",
+        "description": "Requires organization catalog.read in the verified browser tenant. Accepts exactly one required quantity query parameter and no others or duplicates. Missing, empty or malformed quantity gives 400 INVALID_QUERY; syntactically valid zero gives 422 INVALID_CONVERSION. Loads the explicit persisted mapping; missing/foreign mappings or resources give 404 NOT_FOUND, inactive mapping/base units give 422 INACTIVE_UNIT. Uses the existing exact ConversionPolicy without rounding: positive quantity must satisfy mapping-unit precision, integer quantities for wholePackOnly, base precision and overflow limits. REPEATABLE READ keeps parent revision, mapping rows and unit-master state consistent. ConversionPreview.version and ETag are the parent product revision; mappingVersion is separate. All decimal outputs are canonical plain strings. Saved tracking policy compatibility is checked, including whole serial mappings and no fixed COUNT packs under variable weight. Writes no audit, history, outbox or receipts, and does not check or establish sale, purchase or stock eligibility.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Quantity"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ConversionPreview"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ContextRequired"
+          },
+          "422": {
+            "$ref": "#/components/responses/VariantUnitInvalid"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/manufacturers/{id}/history": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Id"
+        }
+      ],
+      "get": {
+        "operationId": "manufacturerHistory",
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Read manufacturer change history",
+        "description": "Requires catalog.read and catalog.history.read. Newest occurrence time first, then UUID descending. Only limit and cursor query parameters are accepted, once each.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "$ref": "#/components/parameters/Cursor"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/HistoryPage"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ContextRequired"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/brands/{id}/history": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Id"
+        }
+      ],
+      "get": {
+        "operationId": "brandHistory",
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Read brand change history",
+        "description": "Requires catalog.read and catalog.history.read. Newest occurrence time first, then UUID descending. Only limit and cursor query parameters are accepted, once each.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "$ref": "#/components/parameters/Cursor"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/HistoryPage"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ContextRequired"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/categories/{id}/history": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Id"
+        }
+      ],
+      "get": {
+        "operationId": "categoryHistory",
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Read category change history",
+        "description": "Requires catalog.read and catalog.history.read. Newest occurrence time first, then UUID descending. Only limit and cursor query parameters are accepted, once each.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "$ref": "#/components/parameters/Cursor"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/HistoryPage"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ContextRequired"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/units/{id}/history": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Id"
+        }
+      ],
+      "get": {
+        "operationId": "unitHistory",
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Read unit change history",
+        "description": "Requires catalog.read and catalog.history.read. Newest occurrence time first, then UUID descending. Only limit and cursor query parameters are accepted, once each.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "$ref": "#/components/parameters/Cursor"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/HistoryPage"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ContextRequired"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/products/{id}/history": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Id"
+        }
+      ],
+      "get": {
+        "operationId": "productHistory",
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Read product change history",
+        "description": "Requires catalog.read and catalog.history.read. Newest occurrence time first, then UUID descending. Variant creation contributes one parent UPDATED revision with changes version and variantAdded (the immutable new Variant projection), and system safeReason Draft variant created. Mapping PUT contributes one bounded parent UPDATED revision with exactly version and unitMapping: before null for new or the previous VariantUnit projection, after the new projection, and caller-supplied normalized safeReason. Tracking PUT contributes exactly version and trackingPolicy, before null/previous TrackingSettings and after new TrackingSettings, with normalized caller reason. Descriptive metadata history omits nested variants and mappings; mapping history never captures arrays, so payloads do not grow with child count. There is no variant history route. Preview creates no evidence. Pages remain live READ COMMITTED, not an MVCC snapshot. Only limit and cursor query parameters are accepted, once each.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "$ref": "#/components/parameters/Cursor"
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/HistoryPage"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ContextRequired"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/variants/{id}/unit-conversion": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Id"
+        }
+      ],
+      "get": {
+        "operationId": "previewUnitConversion",
+        "tags": [
+          "Catalog"
+        ],
+        "summary": "Preview an exact conversion through a persisted draft mapping",
+        "description": "Read-only exact conversion between two explicit saved mappings of one variant. Live catalog.read. Both unit/tracking policies are revalidated in one REPEATABLE READ snapshot. No rounding or stock posting.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Quantity"
+          },
+          {
+            "name": "fromUnitId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "toUnitId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Exact positive conversion with canonical plain decimal strings, parent product revision in version and ETag and separate mappingVersion. REPEATABLE READ includes parent, mapping rows and unit-master state. No rounding, writes, audit/history/outbox/receipts or trading/stock eligibility.",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/CacheControl"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/VaryCookie"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnitConversionPreview"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/ContextRequired"
+          },
+          "422": {
+            "$ref": "#/components/responses/VariantUnitInvalid"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "browserSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "__Host-pos-session",
+        "description": "Opaque authenticated browser session cookie (Secure, HttpOnly, SameSite=Lax, Path=/, no Domain). Use browser credentials on same-origin HTTPS requests. It is not a bearer token, and a cookie without an authorized business context does not grant catalog access."
+      }
+    },
+    "parameters": {
+      "Id": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "description": "Resource UUID, resolved only within the verified session tenant.",
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        }
+      },
+      "UnitId": {
+        "name": "unitId",
+        "in": "path",
+        "required": true,
+        "description": "Mapping unit UUID, resolved only within the verified session tenant and variant; not a mapping row UUID.",
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        }
+      },
+      "Quantity": {
+        "name": "quantity",
+        "in": "query",
+        "required": true,
+        "description": "Exactly one untrimmed plain decimal string matching [0-9]{1,14}(\\.[0-9]{1,6})?, at most 21 characters. No signs, exponent, whitespace, duplicates or other query parameters. Missing, empty or malformed: 400 INVALID_QUERY. Syntactically valid zero: 422 INVALID_CONVERSION. Positive values must satisfy mapping-unit/base precision, wholePackOnly and 14 significant integer-digit bounds without rounding.",
+        "schema": {
+          "$ref": "#/components/schemas/ConversionQuantityInput"
+        },
+        "example": "2"
+      },
+      "Origin": {
+        "name": "Origin",
+        "in": "header",
+        "required": true,
+        "description": "Must exactly equal the configured pos.browser.allowed-origin (default https://localhost:5173). No wildcard or client-selected tenant/origin authority. Missing or mismatched values fail with 403 CSRF_INVALID.",
+        "schema": {
+          "type": "string",
+          "format": "uri"
+        },
+        "example": "https://localhost:5173"
+      },
+      "CsrfToken": {
+        "name": "X-CSRF-Token",
+        "in": "header",
+        "required": true,
+        "description": "Current token bound to the authenticated browser session, obtained via the existing browser CSRF flow. Missing or invalid tokens fail with 403 CSRF_INVALID; expired sessions fail with 401 SESSION_EXPIRED. This is the app token, not a separate default Spring CSRF token.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "IdempotencyKey": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "description": "Exactly one canonical hyphenated UUID (case-insensitive hex). Missing: 400 IDEMPOTENCY_KEY_REQUIRED; malformed or repeated: 400 INVALID_IDEMPOTENCY_KEY. Reuse this key and identical normalized command input plus original precondition after an uncertain outcome. A different bound payload gives 409 IDEMPOTENCY_PAYLOAD_MISMATCH. Receipts are local; Operation-Id is not supported.",
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        }
+      },
+      "IfMatch": {
+        "name": "If-Match",
+        "in": "header",
+        "required": true,
+        "description": "Required for PATCH, variant creation and both PUTs: edited resource version, or parent product version for POST /api/v1/catalog/products/{id}/variants, PUT /api/v1/catalog/variants/{id}/units/{unitId} and PUT /api/v1/catalog/variants/{id}/tracking-policy. Obtain the parent revision from product, units or tracking-policy GET, never immutable Variant.version, mapping or policy version. Exactly one quoted nonnegative decimal signed 64-bit integer, e.g. \"0\". No weak ETag, wildcard, sign, spaces, unquoted value or tag list. Leading zeros accepted; maximum 9223372036854775807. Absent: 428 PRECONDITION_REQUIRED; malformed/repeated/overflow: 400 INVALID_PRECONDITION; stale: 412 VERSION_CONFLICT. Long.MAX_VALUE cannot be incremented: 422 INVALID_CATALOG_INPUT. Use the original precondition on replay even after later changes.",
+        "schema": {
+          "type": "string",
+          "pattern": "^\"[0-9]+\"$"
+        },
+        "example": "\"0\""
+      },
+      "Q": {
+        "name": "q",
+        "in": "query",
+        "required": false,
+        "description": "Administrative case-insensitive literal substring, not ranked product search. Percent and underscore are literal, not wildcards. At most 128 UTF-16 code units before transport validation; NFC-normalized and outer Unicode whitespace trimmed in the service. Control characters and unpaired surrogates are invalid (422 INVALID_CATALOG_INPUT). Omitted or empty means no name filter. Only one occurrence is accepted.",
+        "schema": {
+          "type": "string",
+          "maxLength": 128,
+          "default": ""
+        }
+      },
+      "Active": {
+        "name": "active",
+        "in": "query",
+        "required": false,
+        "description": "Only lowercase true or false are accepted. Omitted includes both active and inactive masters. Only one occurrence is accepted.",
+        "schema": {
+          "type": "boolean"
+        }
+      },
+      "ParentId": {
+        "name": "parentId",
+        "in": "query",
+        "required": false,
+        "description": "Categories only: immediate children of this tenant-local category. Omit for roots; empty, null text and repeated parameters are invalid, not alternative spellings for roots.",
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        }
+      },
+      "Limit": {
+        "name": "limit",
+        "in": "query",
+        "required": false,
+        "description": "Page size; decimal digits only, no sign or spaces. Default 50, range 1..200. Must remain unchanged when following a cursor. Only one occurrence is accepted.",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "default": 50
+        }
+      },
+      "Cursor": {
+        "name": "cursor",
+        "in": "query",
+        "required": false,
+        "description": "Opaque authenticated keyset cursor, bound to tenant, user, authorization epoch, resource kind, normalized filters (including parent), page limit, and for history the resource UUID. Carries the initial high-water/asOf cutoff and last sort key. Expires 30 minutes after the cutoff and becomes invalid on process restart (process-local signing key). Tampered, expired, reused with a different binding, or empty cursors fail with 400 INVALID_CURSOR: restart without cursor. Reads are a live view bounded by the high-water mark, not an MVCC snapshot; edits or reparenting may change membership or values between pages. Newer creations/history beyond asOf are excluded. Only one occurrence is accepted.",
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1600
+        }
+      }
+    },
+    "headers": {
+      "CacheControl": {
+        "required": true,
+        "description": "Never store catalog or session-sensitive responses.",
+        "schema": {
+          "type": "string",
+          "const": "no-store"
+        }
+      },
+      "VaryCookie": {
+        "required": true,
+        "description": "Catalog controller responses vary by browser session. Browser-filter problems do not emit this header.",
+        "schema": {
+          "type": "string",
+          "const": "Cookie"
+        }
+      },
+      "ETag": {
+        "required": true,
+        "description": "Quoted numeric resource version. Mutation replies always use the original command result version, including replays; detail reads use the current version. Not an If-None-Match/304 protocol.",
+        "schema": {
+          "type": "string",
+          "pattern": "^\"[0-9]+\"$"
+        },
+        "example": "\"0\""
+      },
+      "InitialETag": {
+        "required": true,
+        "description": "Created resource version 0, including receipt replays; also the immutable variant detail version. For variant creation this is not the incremented parent product ETag: reload the parent before another edit/addition.",
+        "schema": {
+          "type": "string",
+          "const": "\"0\""
+        }
+      },
+      "Location": {
+        "required": true,
+        "description": "Relative URI /api/v1/catalog/{resource}/{id} of the created resource; identical on receipt replay. Variant creation points to /api/v1/catalog/variants/{id}, not the parent product.",
+        "schema": {
+          "type": "string",
+          "format": "uri-reference",
+          "pattern": "^/api/v1/catalog/(manufacturers|brands|categories|units|products|variants)/[0-9a-f-]{36}$"
+        }
+      }
+    },
+    "responses": {
+      "Created": {
+        "description": "Original command result: masters READY, products and variants DRAFT. New creates start at version 0. Variant creation returns the variant id/version/status and /api/v1/catalog/variants/{id} Location, not the incremented parent revision; reload the product for its new ETag. An authorized replay still returns 201 and the original body, Location and ETag, using the original parent If-Match even after the parent changes, not a reloaded current revision.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          },
+          "Vary": {
+            "$ref": "#/components/headers/VaryCookie"
+          },
+          "ETag": {
+            "$ref": "#/components/headers/InitialETag"
+          },
+          "Location": {
+            "$ref": "#/components/headers/Location"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/MutationResult"
+            }
+          }
+        }
+      },
+      "Updated": {
+        "description": "Original command result: catalog masters READY or product DRAFT. Reload detail for current editable state. No Location header on update.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          },
+          "Vary": {
+            "$ref": "#/components/headers/VaryCookie"
+          },
+          "ETag": {
+            "$ref": "#/components/headers/ETag"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/MutationResult"
+            }
+          }
+        }
+      },
+      "MasterDetail": {
+        "description": "Current tenant-local master; non-applicable record fields are null and non-category pathIds is empty.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          },
+          "Vary": {
+            "$ref": "#/components/headers/VaryCookie"
+          },
+          "ETag": {
+            "$ref": "#/components/headers/ETag"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Master"
+            }
+          }
+        }
+      },
+      "ProductDetail": {
+        "description": "Current draft product with its complete, untruncated list of at most 200 variants, creation-time/UUID ascending. REPEATABLE READ keeps revision/ETag and children consistent. Not sale/stock eligibility.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          },
+          "Vary": {
+            "$ref": "#/components/headers/VaryCookie"
+          },
+          "ETag": {
+            "$ref": "#/components/headers/ETag"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Product"
+            }
+          }
+        }
+      },
+      "VariantDetail": {
+        "description": "Immutable tenant-local draft variant identity at version 0, not sale/stock eligibility.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          },
+          "Vary": {
+            "$ref": "#/components/headers/VaryCookie"
+          },
+          "ETag": {
+            "$ref": "#/components/headers/InitialETag"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Variant"
+            }
+          }
+        }
+      },
+      "VariantTracking": {
+        "description": "Optional draft policy and parent revision from one repeatable-read snapshot; policy is null before explicit configuration, never an inferred default.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          },
+          "Vary": {
+            "$ref": "#/components/headers/VaryCookie"
+          },
+          "ETag": {
+            "$ref": "#/components/headers/ETag"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/VariantTracking"
+            }
+          }
+        }
+      },
+      "VariantTrackingSet": {
+        "description": "Always 200 for create/replacement. Parent product id/revision/DRAFT and parent ETag; no Location. Authorized identical replay preserves original result and ETag after later changes. Reload tracking-policy detail for policy ID/version and current parent revision.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          },
+          "Vary": {
+            "$ref": "#/components/headers/VaryCookie"
+          },
+          "ETag": {
+            "$ref": "#/components/headers/ETag"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/MutationResult"
+            }
+          }
+        }
+      },
+      "VariantTrackingConflict": {
+        "description": "IDEMPOTENCY_PAYLOAD_MISMATCH for a changed bound actor/source/version/input; INVALID_PRODUCT_STATE unless parent and variant DRAFT; TRACKING_MIGRATION_REQUIRED for marked policy or any marked mapping, including first policy save. No marking/override/migration API exists. Browser filter: CONTEXT_SELECTION_REQUIRED. Failed writes commit no evidence.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/CatalogProblem"
+            }
+          },
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/BrowserProblem"
+            }
+          }
+        }
+      },
+      "VariantTrackingInvalid": {
+        "description": "INVALID_TRACKING_POLICY for missing/null required fields, invalid days, incompatible declared kind, service/lot/serial/expiry/variable-weight combinations, incompatible mappings or non-incrementable policy version. INACTIVE_UNIT for inactive base or mapped units. INCOMPATIBLE_DIMENSION for a canonical physical code with false dimension or inconsistent existing mapping; INVALID_CONVERSION can reject inconsistent stored conversions. INVALID_CATALOG_INPUT for invalid reason or non-incrementable parent revision. Unknown fields, enum names/ordinals, coerced booleans, noninteger JSON day tokens or overflow instead return400 INVALID_REQUEST. No evidence on failure.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          },
+          "Vary": {
+            "$ref": "#/components/headers/VaryCookie"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/CatalogProblem"
+            }
+          }
+        }
+      },
+      "VariantUnits": {
+        "description": "Complete collection ordered by unitId ascending, at most 50 and never truncated, with parent product revision in version and ETag. REPEATABLE READ includes parent, mapping rows and unit-master state. No implicit base mapping or backfill.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          },
+          "Vary": {
+            "$ref": "#/components/headers/VaryCookie"
+          },
+          "ETag": {
+            "$ref": "#/components/headers/ETag"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/VariantUnits"
+            }
+          }
+        }
+      },
+      "VariantUnitSet": {
+        "description": "Always 200 for create or replacement: MutationResult.id is the parent product UUID, version is expected parent revision + 1, status is DRAFT, ETag is that parent version. No Location. Authorized same-key replay preserves the original 200 result and ETag after later changes. Reload the collection for current mapping and parent revisions.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          },
+          "Vary": {
+            "$ref": "#/components/headers/VaryCookie"
+          },
+          "ETag": {
+            "$ref": "#/components/headers/ETag"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/MutationResult"
+            }
+          }
+        }
+      },
+      "ConversionPreview": {
+        "description": "Exact positive conversion with canonical plain decimal strings, parent product revision in version and ETag and separate mappingVersion. REPEATABLE READ includes parent, mapping rows and unit-master state. No rounding, writes, audit/history/outbox/receipts or trading/stock eligibility.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          },
+          "Vary": {
+            "$ref": "#/components/headers/VaryCookie"
+          },
+          "ETag": {
+            "$ref": "#/components/headers/ETag"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ConversionPreview"
+            }
+          }
+        }
+      },
+      "VariantUnitConflict": {
+        "description": "Catalog handler (application/json): IDEMPOTENCY_PAYLOAD_MISMATCH for changed bound actor/source version/normalized input; INVALID_PRODUCT_STATE unless parent and variant are DRAFT; HISTORICAL_UNIT_IN_USE rejects replacement of historicalUsed mappings; UNIT_MAPPING_LIMIT_REACHED rejects only creation beyond 50, not replacement. Browser filter (application/problem+json): CONTEXT_SELECTION_REQUIRED. No conflicting IDs or raw inputs. Failed commands commit no evidence.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/CatalogProblem"
+            }
+          },
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/BrowserProblem"
+            }
+          }
+        }
+      },
+      "VariantUnitInvalid": {
+        "description": "INACTIVE_UNIT for inactive mapping/base units. PUT additionally: INVALID_CATALOG_INPUT for missing/null explicit flags, invalid normalized reason or non-incrementable version; INCOMPATIBLE_DIMENSION for physical-dimension crossing or measured-to-count; COUNT-to-measured requires wholePackOnly=true. INVALID_CONVERSION for invalid/nonpositive factor, non-unit base-to-itself factor, inconsistent recognized KG/G, L/ML or M/CM ratio, or nonpositive preview quantity. PUT validates minimum representable mapping-unit quantity against base precision. Custom codes have no global ratio inference. EXCESS_QUANTITY_PRECISION for mapping-unit/base precision or noninteger whole packs; QUANTITY_OUT_OF_RANGE for overflow beyond 14 significant integer digits. INVALID_TRACKING_POLICY for incompatibility with saved serial/variable-weight policy. No rounding. Malformed preview query is instead 400 INVALID_QUERY, absent/foreign resources or mappings are 404 NOT_FOUND. fieldErrors stays empty. Failed commands commit no receipt/history/audit/outbox; preview never writes evidence.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          },
+          "Vary": {
+            "$ref": "#/components/headers/VaryCookie"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/CatalogProblem"
+            }
+          }
+        }
+      },
+      "MasterPage": {
+        "description": "Bounded live administrative page, not an MVCC snapshot. No page ETag.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          },
+          "Vary": {
+            "$ref": "#/components/headers/VaryCookie"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/MasterPage"
+            }
+          }
+        }
+      },
+      "HistoryPage": {
+        "description": "Bounded change history page. Actor references are pseudonymous evidence, not readable user profiles or directory access. No page ETag.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          },
+          "Vary": {
+            "$ref": "#/components/headers/VaryCookie"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/HistoryPage"
+            }
+          }
+        }
+      },
+      "BadRequest": {
+        "description": "INVALID_REQUEST for unreadable JSON, unknown body properties or transport binding; INVALID_QUERY for unknown/repeated query parameters or invalid query syntax/bounds; INVALID_CURSOR for invalid navigation; IDEMPOTENCY_KEY_REQUIRED or INVALID_IDEMPOTENCY_KEY for command key errors; INVALID_PRECONDITION for malformed/repeated/overflow If-Match. Sanitized, no submitted values or causes.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          },
+          "Vary": {
+            "$ref": "#/components/headers/VaryCookie"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/CatalogProblem"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "Browser filter: SESSION_EXPIRED for a missing, invalid, revoked or expired authenticated session. This is the shared browser envelope and application/problem+json, not CatalogProblem.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/BrowserProblem"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "Catalog handler: FORBIDDEN for denied live permissions (application/json). Browser filter: CSRF_INVALID for unsafe Origin/token failures or FORBIDDEN for a revoked workspace (application/problem+json). The media type selects the distinct envelope; neither shape is silently normalized into the other.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/CatalogProblem"
+            }
+          },
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/BrowserProblem"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "NOT_FOUND: the resource or a supplied reference does not exist within the verified tenant. Does not disclose resources in another tenant.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          },
+          "Vary": {
+            "$ref": "#/components/headers/VaryCookie"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/CatalogProblem"
+            }
+          }
+        }
+      },
+      "ContextRequired": {
+        "description": "Browser filter: CONTEXT_SELECTION_REQUIRED because no business workspace is selected. Read routes do not execute mutation receipts or return catalog mutation conflicts.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/BrowserProblem"
+            }
+          }
+        }
+      },
+      "Conflict": {
+        "description": "Commands: MASTER_STATUS_UNCHANGED for a fresh status command requesting the current state; IDEMPOTENCY_PAYLOAD_MISMATCH for different input bound to a key, CODE_CONFLICT for duplicate normalized manufacturer/unit code, SKU_CONFLICT for duplicate normalized product/variant SKU in the tenant-wide shared namespace (application/json). Variant creation: VARIANT_COMBINATION_CONFLICT for a duplicate canonical attribute combination (including a second empty/default combination), VARIANT_LIMIT_REACHED for an addition beyond 200 children, INVALID_PRODUCT_STATE for a non-DRAFT parent. No conflicting IDs are disclosed. Any route: browser filter CONTEXT_SELECTION_REQUIRED when no business workspace is selected (application/problem+json). Only codes applicable to the operation can occur.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/CatalogProblem"
+            }
+          },
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/BrowserProblem"
+            }
+          }
+        }
+      },
+      "PreconditionFailed": {
+        "description": "VERSION_CONFLICT: the expected revision is stale for a new command. Reload and review detail before issuing a new user decision/key. Replays of a committed command use its original precondition and result.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          },
+          "Vary": {
+            "$ref": "#/components/headers/VaryCookie"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/CatalogProblem"
+            }
+          }
+        }
+      },
+      "UnprocessableEntity": {
+        "description": "INVALID_CATALOG_INPUT for required/normalized text, language names, references, product type/category, create reason or non-incrementable version; INVALID_CONVERSION for unit precision outside 0..6; CATEGORY_CYCLE or CATEGORY_DEPTH_EXCEEDED for hierarchy constraints; BRAND_MANUFACTURER_MISMATCH for inconsistent product references. Variant creation: INVALID_VARIANT_ATTRIBUTES for a missing/null map, unsupported attribute key or null, blank, malformed or over-100 UTF-16 value; INACTIVE_BASE_UNIT for an inactive tenant-local base unit. Cross-tenant references instead return 404 NOT_FOUND. Master-list q text may also produce INVALID_CATALOG_INPUT. Only operation-applicable codes occur. fieldErrors is currently empty; no raw input or internal cause is returned.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          },
+          "Vary": {
+            "$ref": "#/components/headers/VaryCookie"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/CatalogProblem"
+            }
+          }
+        }
+      },
+      "PreconditionRequired": {
+        "description": "PRECONDITION_REQUIRED: PATCH, POST /api/v1/catalog/products/{id}/variants and both variant unit/tracking-policy PUTs require If-Match; variant creation and both PUTs use the parent product version. A missing Idempotency-Key is validated first and may instead yield its 400 error.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          },
+          "Vary": {
+            "$ref": "#/components/headers/VaryCookie"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/CatalogProblem"
+            }
+          }
+        }
+      },
+      "Unavailable": {
+        "description": "Catalog handler: CATALOG_UNAVAILABLE, retryable=true, for known authorization/audit/receipt/data/outbox unavailability (application/json). Command outcome may be unknown: retry the same key/input/precondition. Browser filter: AUTHORIZATION_UNAVAILABLE while recovering/validating the session (application/problem+json); its envelope has no retryable field. No SQL, causes, stack traces or dependency internals are exposed.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/CacheControl"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/CatalogProblem"
+            }
+          },
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/BrowserProblem"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "MasterStatusInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "active",
+          "reason"
+        ],
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/Reason"
+          }
+        }
+      },
+      "VariantSetupReview": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "variantId",
+          "productId",
+          "version",
+          "asOf",
+          "scope",
+          "activationAvailable",
+          "checks"
+        ],
+        "properties": {
+          "variantId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "productId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "scope": {
+            "const": "DRAFT_CONFIGURATION_ONLY"
+          },
+          "activationAvailable": {
+            "type": "boolean",
+            "const": false
+          },
+          "checks": {
+            "type": "array",
+            "minItems": 8,
+            "maxItems": 8,
+            "description": "Exactly one check for every SetupCheck.code, in documented order.",
+            "items": {
+              "$ref": "#/components/schemas/SetupCheck"
+            }
+          }
+        }
+      },
+      "SetupCheck": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "status",
+          "issueCode"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "code": {
+                  "const": "TRADING_READINESS"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "status": {
+                  "const": "NOT_ASSESSED"
+                },
+                "issueCode": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "CATALOG_REFERENCES",
+              "BASE_UNIT",
+              "UNIT_MAPPINGS",
+              "SALE_UNITS",
+              "PURCHASE_UNITS",
+              "TRACKING_POLICY",
+              "TRACKING_MAPPING_COMPATIBILITY",
+              "TRADING_READINESS"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "CONFIGURED",
+              "NOT_CONFIGURED",
+              "NEEDS_REVIEW",
+              "NOT_ASSESSED"
+            ]
+          },
+          "issueCode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Sanitized owner validation code for NEEDS_REVIEW; otherwise null. No SQL or raw request values."
+          }
+        }
+      },
+      "BarcodeValidationInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rawValue",
+          "symbology"
+        ],
+        "properties": {
+          "rawValue": {
+            "type": "string",
+            "minLength": 12,
+            "maxLength": 13,
+            "pattern": "^[0-9]{12,13}$"
+          },
+          "symbology": {
+            "type": "string",
+            "enum": [
+              "EAN_13",
+              "UPC_A"
+            ]
+          }
+        }
+      },
+      "BarcodeValidationResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "symbology",
+          "value",
+          "canonicalGtin14"
+        ],
+        "properties": {
+          "symbology": {
+            "type": "string",
+            "enum": [
+              "EAN_13",
+              "UPC_A"
+            ]
+          },
+          "value": {
+            "type": "string",
+            "pattern": "^[0-9]{12,13}$"
+          },
+          "canonicalGtin14": {
+            "type": "string",
+            "pattern": "^[0-9]{14}$"
+          }
+        }
+      },
+      "Uuid": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+      },
+      "NullableUuid": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "Version": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 0,
+        "maximum": 9223372036854775807
+      },
+      "Name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "description": "Nonblank after NFC normalization and trimming outer Unicode whitespace; at most 200 UTF-16 code units after normalization. Control characters and unpaired surrogates are rejected. Schema string lengths describe the normalized value; the service also applies these normalization rules."
+      },
+      "Identity": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64,
+        "description": "NFC text, outer Unicode whitespace trimmed and Locale.ROOT uppercase identity, at most 64 UTF-16 code units both before and after uppercase conversion. Internal whitespace, Unicode format characters, controls and unpaired surrogates are rejected. Bounds describe the normalized value."
+      },
+      "Reason": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 500,
+        "description": "Required nonblank safe change reason, NFC normalized, outer Unicode whitespace trimmed, at most 500 UTF-16 code units. Controls and unpaired surrogates rejected. Bounds describe the normalized value."
+      },
+      "BaseFactorInput": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 25,
+        "pattern": "^[0-9]{1,16}(\\.[0-9]{1,8})?$",
+        "not": {
+          "pattern": "^0+(\\.0+)?$"
+        },
+        "description": "Required nonnull JSON string, strictly positive and representable in NUMERIC(24,8). No signs, exponent, whitespace, trimming, numeric JSON or rounding. Zero is syntactically decimal but semantically invalid (422 INVALID_CONVERSION). Canonical normalized intent treats 6.00 and 6 equally. Base-to-itself requires 1; recognized physical codes require exact ratios."
+      },
+      "ConversionQuantityInput": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 21,
+        "pattern": "^[0-9]{1,14}(\\.[0-9]{1,6})?$",
+        "description": "Required untrimmed query decimal string. Malformed syntax is 400 INVALID_QUERY; zero is 422 INVALID_CONVERSION. Positive quantity must satisfy unit/base precision, whole-pack and overflow checks without rounding."
+      },
+      "CanonicalBaseFactor": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 25,
+        "pattern": "^(0|[1-9][0-9]{0,15})(\\.[0-9]{0,7}[1-9])?$",
+        "not": {
+          "const": "0"
+        },
+        "description": "Strictly positive factor in canonical plain decimal notation, no exponent, unnecessary leading zeros or trailing fractional zeros. Fits NUMERIC(24,8)."
+      },
+      "CanonicalQuantity": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 21,
+        "pattern": "^(0|[1-9][0-9]{0,13})(\\.[0-9]{0,5}[1-9])?$",
+        "not": {
+          "const": "0"
+        },
+        "description": "Strictly positive quantity in canonical plain decimal notation, no exponent, unnecessary leading zeros or trailing fractional zeros. At most 14 integer digits and 6 fractional digits; exact unit precision may be stricter."
+      },
+      "ProductNames": {
+        "type": "object",
+        "additionalProperties": false,
+        "minProperties": 1,
+        "maxProperties": 2,
+        "description": "One or both of en and ur; neither particular language is mandatory. Each value must be nonblank and bounded. Unsupported language keys fail with 422 INVALID_CATALOG_INPUT, not an unknown record-property transport error. Replacement removes omitted translations.",
+        "properties": {
+          "en": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "ur": {
+            "$ref": "#/components/schemas/Name"
+          }
+        }
+      },
+      "VariantAttributeValue": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100,
+        "description": "Required nonnull, nonblank CatalogText plain text, NFC normalized and outer Unicode whitespace trimmed; at most 100 UTF-16 code units after normalization. Controls and unpaired surrogates are rejected. Display case and internal whitespace are retained; identity uses Locale.ROOT uppercase followed by NFC. Invalid values return 422 INVALID_VARIANT_ATTRIBUTES. Bounds describe the normalized value."
+      },
+      "VariantAttributes": {
+        "type": "object",
+        "additionalProperties": false,
+        "minProperties": 0,
+        "maxProperties": 5,
+        "description": "Required nonnull map; only the exact case-sensitive optional keys size, color, material, model and capacity are allowed. No key is mandatory and {} identifies one default combination per product, not an implicit/sole variant or a parent-SKU alias. No default is supplied for a missing/null map. Display values retain case. Identity is a SHA-256 signature of sorted key/value pairs, each framed by its four-byte big-endian UTF-8 byte length; canonical values are normalized display text uppercased with Locale.ROOT then NFC. Thus key order, outer whitespace, canonical Unicode differences and value case do not distinguish combinations. Unsupported keys or invalid values give 422 INVALID_VARIANT_ATTRIBUTES; a duplicate combination gives 409 VARIANT_COMBINATION_CONFLICT.",
+        "properties": {
+          "size": {
+            "$ref": "#/components/schemas/VariantAttributeValue"
+          },
+          "color": {
+            "$ref": "#/components/schemas/VariantAttributeValue"
+          },
+          "material": {
+            "$ref": "#/components/schemas/VariantAttributeValue"
+          },
+          "model": {
+            "$ref": "#/components/schemas/VariantAttributeValue"
+          },
+          "capacity": {
+            "$ref": "#/components/schemas/VariantAttributeValue"
+          }
+        }
+      },
+      "ManufacturerNames": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "legal",
+          "display"
+        ],
+        "properties": {
+          "legal": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "display": {
+            "$ref": "#/components/schemas/Name"
+          }
+        }
+      },
+      "EnglishNames": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "en"
+        ],
+        "description": "Brand/category name, or normalized unit code, exposed under en (not a generic name field).",
+        "properties": {
+          "en": {
+            "$ref": "#/components/schemas/Name"
+          }
+        }
+      },
+      "InputDescription": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 4000,
+        "description": "Optional descriptive text; omitted or null normalizes to an empty string. NFC normalized with outer Unicode whitespace trimmed, maximum 4000 UTF-16 code units after normalization; controls and unpaired surrogates rejected. Bounds describe the normalized value."
+      },
+      "Dimension": {
+        "type": "string",
+        "enum": [
+          "COUNT",
+          "MASS",
+          "VOLUME",
+          "LENGTH"
+        ]
+      },
+      "ProductType": {
+        "type": "string",
+        "enum": [
+          "STOCKED_GOOD",
+          "NON_STOCK_SERVICE"
+        ]
+      },
+      "BaseKind": {
+        "type": "string",
+        "enum": [
+          "PIECE",
+          "MASS",
+          "VOLUME",
+          "LENGTH",
+          "PACK"
+        ],
+        "description": "Exact enum names only, no numeric ordinals. COUNT base permits explicit PIECE or PACK; physical kinds must match stored master dimension. No code-based piece/pack inference."
+      },
+      "TrackingMode": {
+        "type": "string",
+        "enum": [
+          "NONE",
+          "LOT",
+          "SERIAL",
+          "LOT_AND_SERIAL"
+        ],
+        "description": "Exact enum names only, no numeric ordinals or case folding. Configuration only, not actual lot/serial allocations."
+      },
+      "NonnegativeDays": {
+        "type": "integer",
+        "format": "int32",
+        "minimum": 0,
+        "maximum": 2147483647,
+        "description": "Strict JSON integer token only, no string/floating/exponent token coercion; mandatory nonnull with no default."
+      },
+      "NullableShelfLifeDays": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "format": "int32",
+        "minimum": 1,
+        "maximum": 2147483647,
+        "description": "Optional nullable advisory shelf life; nonnull requires a strict positive JSON integer token. Omission clears it. Never generates actual expiry dates."
+      },
+      "ManufacturerInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "legalName",
+          "displayName"
+        ],
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/Identity"
+          },
+          "legalName": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "displayName": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "active": {
+            "type": "boolean",
+            "default": false,
+            "description": "Primitive record default is false when omitted; not a required property."
+          }
+        }
+      },
+      "BrandInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "manufacturerId": {
+            "$ref": "#/components/schemas/NullableUuid",
+            "description": "Optional tenant-local manufacturer reference."
+          }
+        }
+      },
+      "CategoryInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "parentId": {
+            "$ref": "#/components/schemas/NullableUuid",
+            "description": "Omitted or null creates a root."
+          },
+          "reason": {
+            "type": "null",
+            "description": "The shared Java record recognizes this property, but create accepts only omission or null. Any non-null reason gives 422 INVALID_CATALOG_INPUT. No create reason is required."
+          }
+        }
+      },
+      "CategoryReplacement": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "reason"
+        ],
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/Name"
+          },
+          "parentId": {
+            "$ref": "#/components/schemas/NullableUuid",
+            "description": "Omitted or null means root, not keep existing parent."
+          },
+          "reason": {
+            "$ref": "#/components/schemas/Reason"
+          }
+        }
+      },
+      "UnitInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "dimension"
+        ],
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/Identity"
+          },
+          "dimension": {
+            "$ref": "#/components/schemas/Dimension"
+          },
+          "precision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6,
+            "default": 0,
+            "description": "Primitive default 0 if omitted. Does not imply fractionalAllowed=true; explicit precision is preserved even when fractionalAllowed is false."
+          },
+          "fractionalAllowed": {
+            "type": "boolean",
+            "default": false,
+            "description": "Primitive default false if omitted. Fraction permission is explicit, not inferred from dimension or precision."
+          }
+        }
+      },
+      "ProductInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sku",
+          "names",
+          "categoryId",
+          "type"
+        ],
+        "properties": {
+          "sku": {
+            "$ref": "#/components/schemas/Identity",
+            "description": "Display SKU retains normalized input casing; uniqueness uses the uppercase identity policy across all products and variants in the tenant. Permanently reserved and immutable after create; a variant cannot alias this SKU."
+          },
+          "names": {
+            "$ref": "#/components/schemas/ProductNames"
+          },
+          "description": {
+            "$ref": "#/components/schemas/InputDescription"
+          },
+          "categoryId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "manufacturerId": {
+            "$ref": "#/components/schemas/NullableUuid"
+          },
+          "brandId": {
+            "$ref": "#/components/schemas/NullableUuid"
+          },
+          "type": {
+            "$ref": "#/components/schemas/ProductType"
+          }
+        }
+      },
+      "VariantInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sku",
+          "attributes",
+          "baseUnitId"
+        ],
+        "description": "Closed draft identity input; all three fields are mandatory and nonnull. No tracking fields, sale/purchase flags, conversions, prices, reason, status or activation accepted (unknown record properties return 400 INVALID_REQUEST).",
+        "properties": {
+          "sku": {
+            "$ref": "#/components/schemas/Identity",
+            "description": "Required separate SKU, permanently reserved and unique across all products and variants in the tenant after identity normalization. Display case retained. Cannot alias the parent product SKU, even for a sole/default variant; duplicates return 409 SKU_CONFLICT."
+          },
+          "attributes": {
+            "$ref": "#/components/schemas/VariantAttributes"
+          },
+          "baseUnitId": {
+            "$ref": "#/components/schemas/Uuid",
+            "description": "Required nonnull tenant-local active unit UUID. A nonexistent/cross-tenant unit returns 404 NOT_FOUND; an inactive unit returns 422 INACTIVE_BASE_UNIT. Creates no implicit mapping; use a separate explicit PUT for conversions, including base factor 1. Establishes no tracking or trading eligibility."
+          }
+        }
+      },
+      "VariantUnitInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "baseFactor",
+          "saleAllowed",
+          "purchaseAllowed",
+          "wholePackOnly",
+          "reason"
+        ],
+        "description": "Closed full replacement: all five fields mandatory and nonnull, booleans explicit with no defaults or coercion. Both sale/purchase flags may be false to disable the draft mapping. No activation or trading authority. Text reason is NFC/trim normalized; factor is not trimmed.",
+        "properties": {
+          "baseFactor": {
+            "$ref": "#/components/schemas/BaseFactorInput"
+          },
+          "saleAllowed": {
+            "type": "boolean"
+          },
+          "purchaseAllowed": {
+            "type": "boolean"
+          },
+          "wholePackOnly": {
+            "type": "boolean",
+            "description": "Requires integer mapping-unit quantities. Mandatory true for explicit COUNT packaging into a measured base."
+          },
+          "reason": {
+            "$ref": "#/components/schemas/Reason"
+          }
+        }
+      },
+      "VariantTrackingInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "baseKind",
+          "trackingMode",
+          "expiryRequired",
+          "minimumRemainingDays",
+          "nearExpiryDays",
+          "variableWeight",
+          "reason"
+        ],
+        "description": "Complete replacement with no defaults. Required fields nonnull; shelfLifeDays nullable/optional. Boolean values must be JSON booleans; day values strict JSON integer tokens, never coerced strings/floats or truncated. expiryRequired requires LOT or LOT_AND_SERIAL; serial requires PIECE/nonfractional base, variable weight fractional stocked MASS. Services require NONE, null shelf life, false flags and zero thresholds. Stored units/mappings validated by owner. Actual dates/identities, warranty, looseSale, productType, unit IDs and historical flags are unknown fields.",
+        "properties": {
+          "baseKind": {
+            "$ref": "#/components/schemas/BaseKind"
+          },
+          "trackingMode": {
+            "$ref": "#/components/schemas/TrackingMode"
+          },
+          "expiryRequired": {
+            "type": "boolean"
+          },
+          "shelfLifeDays": {
+            "$ref": "#/components/schemas/NullableShelfLifeDays"
+          },
+          "minimumRemainingDays": {
+            "$ref": "#/components/schemas/NonnegativeDays"
+          },
+          "nearExpiryDays": {
+            "$ref": "#/components/schemas/NonnegativeDays"
+          },
+          "variableWeight": {
+            "type": "boolean"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/Reason"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "expiryRequired": {
+                  "const": true
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "trackingMode": {
+                  "enum": [
+                    "LOT",
+                    "LOT_AND_SERIAL"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "trackingMode": {
+                  "enum": [
+                    "SERIAL",
+                    "LOT_AND_SERIAL"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "baseKind": {
+                  "const": "PIECE"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "variableWeight": {
+                  "const": true
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "baseKind": {
+                  "const": "MASS"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "TrackingSettings": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "variantId",
+          "baseKind",
+          "trackingMode",
+          "expiryRequired",
+          "shelfLifeDays",
+          "minimumRemainingDays",
+          "nearExpiryDays",
+          "variableWeight",
+          "historicalUsed",
+          "version"
+        ],
+        "description": "Saved draft policy. Stable ID, first version 0, replacement increments policy revision independently of parent revision. historicalUsed is server-owned, initially false; any used policy/mapping prevents replacement. No marking API or protected first-stock-use integration is installed.",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "variantId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "baseKind": {
+            "$ref": "#/components/schemas/BaseKind"
+          },
+          "trackingMode": {
+            "$ref": "#/components/schemas/TrackingMode"
+          },
+          "expiryRequired": {
+            "type": "boolean"
+          },
+          "shelfLifeDays": {
+            "$ref": "#/components/schemas/NullableShelfLifeDays"
+          },
+          "minimumRemainingDays": {
+            "$ref": "#/components/schemas/NonnegativeDays"
+          },
+          "nearExpiryDays": {
+            "$ref": "#/components/schemas/NonnegativeDays"
+          },
+          "variableWeight": {
+            "type": "boolean"
+          },
+          "historicalUsed": {
+            "type": "boolean"
+          },
+          "version": {
+            "$ref": "#/components/schemas/Version"
+          }
+        }
+      },
+      "VariantTracking": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "variantId",
+          "productId",
+          "version",
+          "policy"
+        ],
+        "description": "Repeatable-read current policy and parent revision. Explicit null policy until configured; no defaults/backfill. Immutable variant identity remains at revision zero without policy enrichment.",
+        "properties": {
+          "variantId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "productId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "version": {
+            "$ref": "#/components/schemas/Version",
+            "description": "Parent product revision and ETag, used as tracking/mapping PUT precondition; not nested policy version."
+          },
+          "policy": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TrackingSettings"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "ProductMetadata": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "names",
+          "categoryId",
+          "reason"
+        ],
+        "description": "Full replacement of these descriptive fields only, not merge patch. Optional references omitted or null are cleared; omitted/null description becomes empty. SKU and product type are immutable and unknown input properties here.",
+        "properties": {
+          "names": {
+            "$ref": "#/components/schemas/ProductNames"
+          },
+          "description": {
+            "$ref": "#/components/schemas/InputDescription"
+          },
+          "categoryId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "manufacturerId": {
+            "$ref": "#/components/schemas/NullableUuid"
+          },
+          "brandId": {
+            "$ref": "#/components/schemas/NullableUuid"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/Reason"
+          }
+        }
+      },
+      "Master": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "code",
+          "names",
+          "active",
+          "version",
+          "parentId",
+          "pathIds",
+          "manufacturerId",
+          "dimension",
+          "precision",
+          "fractionalAllowed"
+        ],
+        "description": "Actual shared Master record. Manufacturer names are legal/display; other masters have en. Code is non-null only for manufacturer/unit. Parent/path are category-only (path includes self). ManufacturerId is brand-only. Unit semantics are null for other kinds. New non-manufacturer masters are active; manufacturer active comes from input.",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "MANUFACTURER",
+              "BRAND",
+              "CATEGORY",
+              "UNIT"
+            ]
+          },
+          "code": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Identity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "names": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ManufacturerNames"
+              },
+              {
+                "$ref": "#/components/schemas/EnglishNames"
+              }
+            ]
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "version": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "parentId": {
+            "$ref": "#/components/schemas/NullableUuid"
+          },
+          "pathIds": {
+            "type": "array",
+            "maxItems": 32,
+            "items": {
+              "$ref": "#/components/schemas/Uuid"
+            }
+          },
+          "manufacturerId": {
+            "$ref": "#/components/schemas/NullableUuid"
+          },
+          "dimension": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Dimension"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "precision": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 6
+          },
+          "fractionalAllowed": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "MANUFACTURER"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "code": {
+                  "$ref": "#/components/schemas/Identity"
+                },
+                "names": {
+                  "$ref": "#/components/schemas/ManufacturerNames"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "names": {
+                  "$ref": "#/components/schemas/EnglishNames"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "BRAND",
+                    "CATEGORY"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "code": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "CATEGORY"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "pathIds": {
+                  "minItems": 1
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "parentId": {
+                  "type": "null"
+                },
+                "pathIds": {
+                  "maxItems": 0
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "BRAND"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "manufacturerId": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "UNIT"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "code": {
+                  "$ref": "#/components/schemas/Identity"
+                },
+                "dimension": {
+                  "$ref": "#/components/schemas/Dimension"
+                },
+                "precision": {
+                  "type": "integer"
+                },
+                "fractionalAllowed": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "dimension": {
+                  "type": "null"
+                },
+                "precision": {
+                  "type": "null"
+                },
+                "fractionalAllowed": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "Product": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "sku",
+          "names",
+          "description",
+          "categoryId",
+          "manufacturerId",
+          "brandId",
+          "status",
+          "type",
+          "version",
+          "inventoryPolicy",
+          "variants"
+        ],
+        "description": "Draft product detail read under REPEATABLE READ so revision/ETag and complete children agree. Children remain immutable identities without mapping/policy enrichment. Metadata history excludes nested children; variant creation records version and variantAdded, mapping PUT version and unitMapping, tracking PUT version and trackingPolicy on the parent.",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "sku": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Normalized display casing, not the uppercase uniqueness key."
+          },
+          "names": {
+            "$ref": "#/components/schemas/ProductNames"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "categoryId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "manufacturerId": {
+            "$ref": "#/components/schemas/NullableUuid"
+          },
+          "brandId": {
+            "$ref": "#/components/schemas/NullableUuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "ACTIVE",
+              "INACTIVE",
+              "DISCONTINUED"
+            ]
+          },
+          "type": {
+            "$ref": "#/components/schemas/ProductType"
+          },
+          "version": {
+            "$ref": "#/components/schemas/Version",
+            "description": "Parent revision advances by one for descriptive replacement, variant creation or mapping/tracking PUT. Variant creation returns child revision 0; both PUTs return this incremented parent revision. Reload before further edits."
+          },
+          "inventoryPolicy": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "trackInventory"
+            ],
+            "properties": {
+              "trackInventory": {
+                "type": "boolean"
+              }
+            },
+            "description": "Derived projection: true for STOCKED_GOOD, false for NON_STOCK_SERVICE. Not writable or an inventory/trading grant."
+          },
+          "variants": {
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "$ref": "#/components/schemas/Variant"
+            },
+            "description": "Complete immutable draft identities ordered by creation time ascending then UUID ascending; initially empty. Never truncated. Addition beyond 200 returns 409 VARIANT_LIMIT_REACHED."
+          }
+        }
+      },
+      "ProductDiscoveryItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "required": [
+                "matchType"
+              ],
+              "properties": {
+                "matchType": {
+                  "enum": [
+                    "EXACT_PART_NUMBER",
+                    "PART_NUMBER_PREFIX"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "variants": {
+                  "minItems": 1
+                }
+              }
+            }
+          }
+        ],
+        "required": [
+          "id",
+          "sku",
+          "names",
+          "status",
+          "type",
+          "categoryId",
+          "manufacturerId",
+          "brandId",
+          "variants",
+          "matchType"
+        ],
+        "description": "One ranked draft subject row. id and sku identify the parent product; variants is empty for a product without variants or contains exactly the matched variant. Distinct page rows use distinct subject identity. Names are plain display text; part-number matches always identify exactly one variant. No write revision, price, stock or eligibility is included.",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "sku": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "names": {
+            "$ref": "#/components/schemas/ProductNames"
+          },
+          "status": {
+            "type": "string",
+            "const": "DRAFT"
+          },
+          "type": {
+            "$ref": "#/components/schemas/ProductType"
+          },
+          "categoryId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "manufacturerId": {
+            "$ref": "#/components/schemas/NullableUuid"
+          },
+          "brandId": {
+            "$ref": "#/components/schemas/NullableUuid"
+          },
+          "variants": {
+            "type": "array",
+            "maxItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/Variant"
+            }
+          },
+          "matchType": {
+            "type": "string",
+            "enum": [
+              "EXACT_PRODUCT_SKU",
+              "EXACT_VARIANT_SKU",
+              "EXACT_NAME",
+              "EXACT_ALIAS",
+              "ALIAS_PREFIX",
+              "EXACT_PART_NUMBER",
+              "PART_NUMBER_PREFIX",
+              "NAME_PREFIX",
+              "NAME_SUBSTRING",
+              "NAME_FUZZY",
+              "BROWSE"
+            ]
+          }
+        }
+      },
+      "ProductDiscoveryPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "nextCursor",
+          "asOf",
+          "completeness"
+        ],
+        "description": "A complete bounded CATALOG/DRAFT search page, not an MVCC snapshot. Pagination uses an authenticated ranked tuple; restart at the first page if the short-lived cursor is invalid or expires.",
+        "properties": {
+          "items": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/ProductDiscoveryItem"
+            }
+          },
+          "nextCursor": {
+            "oneOf": [
+              {
+                "type": "string",
+                "maxLength": 4096
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "completeness": {
+            "type": "string",
+            "const": "COMPLETE"
+          }
+        }
+      },
+      "Variant": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "productId",
+          "sku",
+          "attributes",
+          "baseUnitId",
+          "status",
+          "version"
+        ],
+        "description": "Immutable creation-time draft identity only. No tracking, sale/purchase flags, conversions, prices or activation projection; no edit/lifecycle or variant history route is installed.",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "productId": {
+            "$ref": "#/components/schemas/Uuid",
+            "description": "Owning tenant-local product; variant identity is separate even for a sole/default variant."
+          },
+          "sku": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Normalized display casing; separate permanently reserved tenant-wide product/variant SKU, never the parent SKU alias."
+          },
+          "attributes": {
+            "$ref": "#/components/schemas/VariantAttributes"
+          },
+          "baseUnitId": {
+            "$ref": "#/components/schemas/Uuid",
+            "description": "Tenant-local unit required to be active at creation. Immutable reference only; no implicit conversion mapping. Explicit mappings are administered separately, without enriching this projection or changing its version 0."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "ACTIVE",
+              "INACTIVE",
+              "DISCONTINUED"
+            ]
+          },
+          "version": {
+            "$ref": "#/components/schemas/Version",
+            "const": 0
+          }
+        }
+      },
+      "VariantUnit": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "variantId",
+          "unitId",
+          "baseFactor",
+          "saleAllowed",
+          "purchaseAllowed",
+          "wholePackOnly",
+          "historicalUsed",
+          "version"
+        ],
+        "description": "Persistent fixed draft mapping projection. New rows get a stable UUID, version 0 and historicalUsed=false. Replacement keeps the UUID and increments mapping version, without changing immutable Variant identity. historicalUsed rejects replacement; no marking API or inventory integration is installed.",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "variantId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "unitId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "baseFactor": {
+            "$ref": "#/components/schemas/CanonicalBaseFactor"
+          },
+          "saleAllowed": {
+            "type": "boolean"
+          },
+          "purchaseAllowed": {
+            "type": "boolean"
+          },
+          "wholePackOnly": {
+            "type": "boolean"
+          },
+          "historicalUsed": {
+            "type": "boolean"
+          },
+          "version": {
+            "$ref": "#/components/schemas/Version",
+            "description": "Mapping revision, independent of the parent product revision and immutable Variant.version."
+          }
+        }
+      },
+      "VariantUnits": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "variantId",
+          "productId",
+          "version",
+          "items"
+        ],
+        "description": "Complete collection ordered by unitId ascending, never truncated; no implicit base mapping/backfill. REPEATABLE READ keeps parent revision, mappings and unit masters coherent.",
+        "properties": {
+          "variantId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "productId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "version": {
+            "$ref": "#/components/schemas/Version",
+            "description": "Parent product revision, also the ETag and PUT If-Match source, not a mapping or Variant identity revision."
+          },
+          "items": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "$ref": "#/components/schemas/VariantUnit"
+            },
+            "description": "Complete unitId-ascending collection; initially empty, including no automatic base-unit row."
+          }
+        }
+      },
+      "ConversionPreview": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "variantId",
+          "productId",
+          "version",
+          "mappingId",
+          "mappingVersion",
+          "unitId",
+          "baseUnitId",
+          "quantity",
+          "baseFactor",
+          "baseQuantity"
+        ],
+        "description": "Exact ConversionPolicy result, not sale/purchase/stock eligibility. All decimals are canonical plain strings. REPEATABLE READ keeps parent, mapping and unit-master state coherent; no rounding or evidence writes.",
+        "properties": {
+          "variantId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "productId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "version": {
+            "$ref": "#/components/schemas/Version",
+            "description": "Parent product revision and ETag."
+          },
+          "mappingId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "mappingVersion": {
+            "$ref": "#/components/schemas/Version",
+            "description": "Mapping revision, not the parent product revision."
+          },
+          "unitId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "baseUnitId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "quantity": {
+            "$ref": "#/components/schemas/CanonicalQuantity"
+          },
+          "baseFactor": {
+            "$ref": "#/components/schemas/CanonicalBaseFactor"
+          },
+          "baseQuantity": {
+            "$ref": "#/components/schemas/CanonicalQuantity"
+          }
+        }
+      },
+      "MutationResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "version",
+          "status"
+        ],
+        "description": "Immutable original command receipt, not current reloaded detail. The ten mutation routes return this body. Variant creation returns variant id/version0/DRAFT, not parent revision. Mapping/tracking PUTs return parent product id/incremented parent version/DRAFT. Reload product/collection/policy before further edits.",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid",
+            "description": "Created/edited resource ID. Variant creation uses new variant ID. Mapping/tracking PUTs use parent product ID, not child ID."
+          },
+          "version": {
+            "$ref": "#/components/schemas/Version",
+            "description": "Original result revision retained on replay. Variant creation returns0; mapping/tracking PUTs return expected parent revision+1, not child version."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "READY",
+              "DRAFT"
+            ],
+            "description": "READY for masters; DRAFT for products, variant creation and mapping/tracking PUTs."
+          }
+        }
+      },
+      "MasterPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "nextCursor",
+          "asOf",
+          "completeness"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "$ref": "#/components/schemas/Master"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 1600,
+            "description": "Null at the end; otherwise pass unchanged with identical filters and limit."
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Initial creation-time high-water mark retained across pages; not a historical/MVCC snapshot timestamp."
+          },
+          "completeness": {
+            "type": "string",
+            "const": "COMPLETE",
+            "description": "Current bounded page is complete; nextCursor, not this flag, signals further pages."
+          }
+        }
+      },
+      "HistoryPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "nextCursor",
+          "asOf",
+          "completeness"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "$ref": "#/components/schemas/HistoryEntry"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 1600,
+            "description": "Null at end; otherwise use unchanged for the same resource and limit."
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Initial history occurrence-time high-water mark, not an MVCC snapshot."
+          },
+          "completeness": {
+            "type": "string",
+            "const": "COMPLETE"
+          }
+        }
+      },
+      "ActorRef": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sourceType",
+          "sourceId",
+          "readable"
+        ],
+        "description": "Pseudonymous evidence only. Does not include a display name or confer profile-read permission.",
+        "properties": {
+          "sourceType": {
+            "type": "string",
+            "const": "USER"
+          },
+          "sourceId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "readable": {
+            "type": "boolean",
+            "const": false
+          }
+        }
+      },
+      "Change": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "field",
+          "before",
+          "after"
+        ],
+        "description": "Changed top-level administrative projection field, sorted by field name. Descriptive product metadata history omits nested variants/mappings. Variant creation records exactly version and variantAdded (before null, after immutable new Variant). Mapping PUT records exactly version and unitMapping (before null for new or previous VariantUnit, after new VariantUnit), never arrays of variants or mappings. Product-history payloads remain bounded. Other administrative values may be null, scalars, arrays or objects; no arbitrary cost/stock/trading fields are introduced.",
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "before": {
+            "description": "Previous JSON value, null for an absent/create field."
+          },
+          "after": {
+            "description": "Resulting JSON value, including null where applicable."
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "field": {
+                  "const": "unitMapping"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "before": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/VariantUnit"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "after": {
+                  "$ref": "#/components/schemas/VariantUnit"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "field": {
+                  "const": "trackingPolicy"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "before": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/TrackingSettings"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "after": {
+                  "$ref": "#/components/schemas/TrackingSettings"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "HistoryEntry": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "at",
+          "actorRef",
+          "action",
+          "safeReason",
+          "fromVersion",
+          "toVersion",
+          "changes"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid",
+            "description": "Change UUID, not the resource UUID."
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actorRef": {
+            "$ref": "#/components/schemas/ActorRef"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "CREATED",
+              "UPDATED"
+            ]
+          },
+          "safeReason": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Reason"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null for resource creation; normalized caller reason for descriptive updates and mapping/tracking PUT; system reason Draft variant created for the single parent UPDATED event on variant creation."
+          },
+          "fromVersion": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Version"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null for creation."
+          },
+          "toVersion": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Change"
+            }
+          }
+        }
+      },
+      "CatalogProblem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "message",
+          "fieldErrors",
+          "correlationId",
+          "retryable"
+        ],
+        "description": "Sanitized CatalogExceptionHandler envelope; application/json, not RFC problem fields. No SQL, causes or submitted values. CATALOG_UNAVAILABLE is retryable for command uncertainty; CATALOG_SEARCH_UNAVAILABLE is retryable only as a read and never requests idempotency replay.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "MASTER_STATUS_UNCHANGED",
+              "INVALID_SEARCH_ALIASES",
+              "DUPLICATE_SEARCH_ALIAS",
+              "INVALID_REQUEST",
+              "INVALID_QUERY",
+              "INVALID_CURSOR",
+              "UNSUPPORTED_SYMBOLOGY",
+              "INVALID_BARCODE_VALUE",
+              "INVALID_CHECK_DIGIT",
+              "IDEMPOTENCY_KEY_REQUIRED",
+              "INVALID_IDEMPOTENCY_KEY",
+              "INVALID_PRECONDITION",
+              "FORBIDDEN",
+              "NOT_FOUND",
+              "IDEMPOTENCY_PAYLOAD_MISMATCH",
+              "CODE_CONFLICT",
+              "SKU_CONFLICT",
+              "VARIANT_COMBINATION_CONFLICT",
+              "VARIANT_LIMIT_REACHED",
+              "UNIT_MAPPING_LIMIT_REACHED",
+              "HISTORICAL_UNIT_IN_USE",
+              "TRACKING_MIGRATION_REQUIRED",
+              "INVALID_TRACKING_POLICY",
+              "INVALID_PRODUCT_STATE",
+              "VERSION_CONFLICT",
+              "INVALID_CATALOG_INPUT",
+              "INVALID_PACK_HIERARCHY",
+              "DUPLICATE_PACK_EDGE",
+              "PACK_HIERARCHY_CYCLE",
+              "INVALID_VARIANT_ATTRIBUTES",
+              "INACTIVE_BASE_UNIT",
+              "INACTIVE_UNIT",
+              "INVALID_CONVERSION",
+              "INCOMPATIBLE_DIMENSION",
+              "EXCESS_QUANTITY_PRECISION",
+              "QUANTITY_OUT_OF_RANGE",
+              "CATEGORY_CYCLE",
+              "CATEGORY_DEPTH_EXCEEDED",
+              "BRAND_MANUFACTURER_MISMATCH",
+              "PRECONDITION_REQUIRED",
+              "CATALOG_UNAVAILABLE",
+              "CATALOG_SEARCH_UNAVAILABLE",
+              "CATALOG_SEARCH_THROTTLED"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "enum": [
+              "The catalog request could not be completed",
+              "The catalog input is invalid",
+              "The command key is bound to different input",
+              "The action is not authorized",
+              "The catalog is unavailable. The outcome may be unknown; retry using the same idempotency key",
+              "The catalog request is invalid",
+              "Catalog search is temporarily unavailable. Retry the search",
+              "Catalog search is temporarily busy. Wait before retrying"
+            ]
+          },
+          "fieldErrors": {
+            "type": "array",
+            "maxItems": 0,
+            "items": {}
+          },
+          "correlationId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "retryable": {
+            "type": "boolean"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "code": {
+                  "enum": [
+                    "CATALOG_UNAVAILABLE",
+                    "CATALOG_SEARCH_UNAVAILABLE"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "retryable": {
+                  "const": true
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "retryable": {
+                  "const": false
+                }
+              }
+            }
+          }
+        ]
+      },
+      "BrowserProblem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "status",
+          "code",
+          "title",
+          "correlationId",
+          "fieldErrors"
+        ],
+        "description": "Actual BrowserSessionAuthenticationFilter envelope, application/problem+json. Distinct from CatalogProblem: title/status/type, no message/retryable. This schema does not promise the broader proposed shared-operation contract.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri",
+            "enum": [
+              "urn:retail:error:session-expired",
+              "urn:retail:error:csrf-invalid",
+              "urn:retail:error:forbidden",
+              "urn:retail:error:context-selection-required",
+              "urn:retail:error:authorization-unavailable"
+            ]
+          },
+          "status": {
+            "type": "integer",
+            "enum": [
+              401,
+              403,
+              409,
+              503
+            ]
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "SESSION_EXPIRED",
+              "CSRF_INVALID",
+              "FORBIDDEN",
+              "CONTEXT_SELECTION_REQUIRED",
+              "AUTHORIZATION_UNAVAILABLE"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "enum": [
+              "The session is invalid or expired",
+              "The access service is unavailable",
+              "The security token is invalid or expired",
+              "The session or security token is invalid or expired",
+              "Choose an authorized workspace",
+              "The workspace is no longer authorized"
+            ]
+          },
+          "correlationId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "maxItems": 0,
+            "items": {}
+          }
+        }
+      },
+      "UnitConversionPreview": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "variantId",
+          "productId",
+          "version",
+          "fromUnitId",
+          "toUnitId",
+          "baseUnitId",
+          "quantity",
+          "convertedQuantity",
+          "baseQuantity",
+          "sourceMappingId",
+          "sourceMappingVersion",
+          "targetMappingId",
+          "targetMappingVersion"
+        ],
+        "properties": {
+          "variantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "fromUnitId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "toUnitId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "baseUnitId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^[0-9]+(\\.[0-9]+)?$"
+          },
+          "convertedQuantity": {
+            "type": "string",
+            "pattern": "^[0-9]+(\\.[0-9]+)?$"
+          },
+          "baseQuantity": {
+            "type": "string",
+            "pattern": "^[0-9]+(\\.[0-9]+)?$"
+          },
+          "sourceMappingId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sourceMappingVersion": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "targetMappingId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "targetMappingVersion": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          }
+        }
+      }
+    }
+  }
+}

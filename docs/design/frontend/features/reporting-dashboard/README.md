@@ -1,5 +1,7 @@
 # Reporting dashboard — frontend design
 
+> **Core-first delivery priority (8 December 2026):** C3 cash/sales, C4/C5 stock/party reconciliation, C6 operational reports; P1 rich dashboards. See the [approved execution roadmap](../../../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 [Architecture](../../architecture.md) · [Interaction patterns](../../interaction-patterns.md) · [Requirements](../../../../features/reporting-dashboard/README.md) · [Backend contract](../../../features/reporting-dashboard/README.md)
 
 ## Boundary and baseline

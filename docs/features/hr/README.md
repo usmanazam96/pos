@@ -1,5 +1,7 @@
 # HR: employees, attendance, leave and payroll
 
+> **Core-first delivery priority (8 December 2026):** E1 attendance/payroll after core owners; staff authorization remains core identity-owned. See the [approved execution roadmap](../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 ## Scope and rollout
 
 Provide a small-business HR workflow for a generic Pakistan POS: employee records and branch assignments first, shift/attendance and leave next, then configurable PKR payroll with approvals and payslips. Do not assume one national schedule for taxes, social security, EOBI, holidays or minimum wage; configure applicable policy and effective dates with accountant/legal review. Defer recruiting, performance reviews, biometric hardware management and automatic statutory filing.

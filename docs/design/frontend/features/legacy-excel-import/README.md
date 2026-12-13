@@ -1,5 +1,7 @@
 # Legacy Excel import frontend design
 
+> **Core-first delivery priority (8 December 2026):** C6 reviewed cutover through core owners; E1 extra sources/templates. See the [approved execution roadmap](../../../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 [Requirements](../../../../features/legacy-excel-import/README.md) · [Backend](../../../features/legacy-excel-import/README.md)
 [Architecture](../../architecture.md) · [Interaction patterns](../../interaction-patterns.md)
 

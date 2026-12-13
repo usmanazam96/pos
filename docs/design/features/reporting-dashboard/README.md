@@ -1,5 +1,7 @@
 # Reporting dashboard — backend implementation design
 
+> **Core-first delivery priority (8 December 2026):** C3 cash/sales, C4/C5 stock/party reconciliation, C6 operational reports; P1 rich dashboards. See the [approved execution roadmap](../../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 [Requirements](../../../features/reporting-dashboard/README.md) · [Shared architecture](../../architecture.md)
 
 ## Review contract completion

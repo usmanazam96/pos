@@ -1,5 +1,7 @@
 # Backup and recovery — frontend design
 
+> **Core-first delivery priority (8 December 2026):** Recoverable design throughout core; C6 isolated restore acceptance; E1 managed cloud/multi-device. See the [approved execution roadmap](../../../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 [Requirements](../../../../features/backup-cloud/README.md) · [Backend](../../../features/backup-cloud/README.md) · [Architecture](../../architecture.md) · [Interaction patterns](../../interaction-patterns.md)
 
 ## Scope, roles and routes

@@ -4,9 +4,15 @@
 
 ## Accepted decision and scope
 
-Use PostgreSQL as the initial product-search engine: B-tree indexes for exact identifiers and filters, and `pg_trgm` with GIN indexes for partial-name and typo-tolerant matching. Implement within the catalog module using the shared Java/Spring baseline and Flyway. This is an accepted design, not an implemented endpoint or migration.
+Use PostgreSQL as the initial product-search engine: B-tree indexes for exact identifiers and filters, and `pg_trgm` with GIN indexes for partial-name and typo-tolerant matching. Implement within the catalog module using the shared Java/Spring baseline and Flyway. The first catalog-only subset is now installed; the broader POS/STOCK and enrichment contract below remains a target design.
 
 No Redis, OpenSearch or Elasticsearch dependency is required for initial delivery. PostgreSQL remains authoritative if a separate search index is introduced later. Search does not own a second stock, price, batch or supplier ledger.
+
+### Installed CATALOG/DRAFT subset
+
+`GET /api/v1/catalog/products` is installed for `context=CATALOG` and `status=DRAFT` only. It browses draft roots and variants, searches frozen v1 English/Urdu name terms and exact product/variant SKU identities and maintained exact/prefix aliases, applies exact category/manufacturer/brand filters before ranking, and returns advisory rows without prices, stock, barcode resolution or eligibility. Ranking is exact product SKU, exact variant SKU, exact name/alias, name/alias prefix, literal name substring, then trigram fuzzy match; queries under three normalized code points use exact/prefix only. Unknown and duplicate parameters fail closed.
+
+The installed projection is tenant-safe `catalog_search_term` with `NAME` terms only; product names remain on the authoritative product and expand to each current variant. `V13` adds portable ownership/uniqueness constraints, PostgreSQL `V14` installs `pg_trgm` plus exact/prefix/trigram indexes, and Java `V15` backfills with the frozen normalizer before startup. Create, metadata replacement and variant creation update terms transactionally. Alias terms, multi-generation online rebuild/cutover, barcode/GS1/weight parsing, POS/STOCK scope, supplier/customer filters and live price/availability/presentation/compliance enrichment are not installed. PostgreSQL 17.6 acceptance requires Docker and `pg_trgm` installation privileges; the integration fixtures are present, but a local run without Docker is blocked, not passed.
 
 ## Components and request flow
 
@@ -23,14 +29,14 @@ No Redis, OpenSearch or Elasticsearch dependency is required for initial deliver
 | --- | --- |
 | SKU identity | Existing tenant-scoped normalized SKU ownership with unique B-tree lookup; retain leading zeros and existing identifier normalization rules. |
 | Barcode assignment | Tenant/canonical-identity B-tree lookup plus existing active-period constraints; resolve variant and unit at request time. Scanner/GS1/weight parsing remains in the barcode module. |
-| Names and aliases | Add `catalog_search_term`: UUID id, tenantId, variantId, locale, kind (`NAME` or `ALIAS`), displayText, normalizedText, normalizationVersion, catalogVersion. Tenant-aware FK; unique `(tenant_id,normalization_version,variant_id,locale,kind,normalized_text)` permits old/new generations during rebuild. All queries restrict to the tenant's active normalization version. |
+| Names and aliases | Installed v1 stores tenant, product, optional variant, subject kind/ID, locale, `NAME`, display/normalized text, normalization version and source revision. Maintained aliases use the separate bounded `catalog_product_search_alias` table, joined dynamically to current draft variants; active-generation switching and rebuild cutover remain target design. |
 | Partial and fuzzy names | GIN `gin_trgm_ops` on `normalized_text`; separate B-tree indexes for tenant/variant and exact normalized name. Do not assume GIN itself provides tenant isolation or sorted ranking. |
 | Prefix and filters | Tenant/name prefix index using a compatible operator class/collation verified by query plans; indexed tenant/status/category/manufacturer/brand paths on catalog masters. |
 | Supplier selection | Effective supplier coverage from sourcing via its query interface, including all-company/selective assignments and exclusions. Use an existence predicate or equivalent deduplicated relation, not a join that multiplies variants. |
 
 Flyway enables `pg_trgm` and creates the selected indexes; confirm extension availability and deployment permissions before rollout. Use PostgreSQL query plans to select additional composite indexes rather than indexing every field. `pg_trgm` name queries need index-supported predicates such as escaped `LIKE`/`ILIKE` or the similarity operator; sorting every tenant row by `similarity()` alone is not an indexed candidate search.
 
-Search terms are a rebuildable catalog-owned projection, updated in the same transaction as name/alias, variant or relevant product-name changes, including imports. Product-level names expand to the appropriate variants; deleted aliases remove their terms atomically. Status and permissions are always read from authoritative records, not copied eligibility flags.
+Search terms are a rebuildable catalog-owned projection, updated in the same transaction as product-name creation/replacement and variant creation. Product-level names expand to current variants; a no-variant product keeps root terms. Backfill is bounded and creates no history/audit/outbox evidence. Current aliases are independent of name projections and persist through renames/new variants. Alias imports and online generation rebuilds remain future work. Status and permissions are always read from authoritative records, not copied eligibility flags.
 
 ## Language and normalization
 
@@ -42,11 +48,11 @@ Search terms are a rebuildable catalog-owned projection, updated in the same tra
 
 ## Matching and ranking
 
-Explicit barcode/scan mode is exact-only: valid parsing followed by exact canonical lookup, with no fuzzy or name fallback. Unknown or invalid codes cannot silently select a similar product. Preserve qualifiers such as lot/expiry/actual weight for the relevant workflow; a parsed barcode is not proof that a lot is sellable.
+The broader target keeps explicit barcode/scan mode exact-only: valid parsing followed by exact canonical lookup, with no fuzzy or name fallback. That barcode path is not part of installed CATALOG/DRAFT discovery; unknown or invalid future scan codes must not silently select a similar product.
 
 For free-text search use the following ordered match classes:
 
-1. Exact SKU or recognized exact barcode; expose the match type and resolved unit. An identifier collision across namespaces returns both labeled candidates, never an arbitrary auto-selection.
+1. Exact SKU or recognized exact barcode; expose the match type and resolved unit. An identifier collision across namespaces returns both labeled candidates, never an arbitrary auto-selection. Installed catalog discovery implements exact product SKU and exact variant SKU as separate match classes; barcode matching is future work.
 2. Exact normalized name or alias.
 3. Normalized name or alias prefix.
 4. Name substring.
@@ -56,9 +62,9 @@ Within a class, order by similarity descending where relevant, then normalized d
 
 Always try exact identifiers regardless of length. For fewer than three normalized name characters, allow bounded exact/prefix matching only; skip broad substring/fuzzy matching to avoid ineffective trigram scans. Empty text is filter-based browsing, not an unbounded fuzzy query. Use transaction-local similarity settings so pooled connections cannot leak settings between tenants/requests.
 
-## REST contract
+## Broader REST and enrichment target (not installed)
 
-Extend `GET /api/v1/catalog/products` rather than introducing a separate search service. Query fields: `q`, `barcode`, `branchId`, `context` (`POS`, `STOCK`, `CATALOG`), `categoryId`, `manufacturerId`, `brandId`, `supplierId`, `status`, `customerId`, `limit`, `cursor`. `q` and `barcode` are mutually exclusive; use the existing barcode resolution endpoint for structured scans. Context is a requested workflow, not an authorization grant.
+The installed route uses only `q`, `context` (`CATALOG`), `status` (`DRAFT`), exact `categoryId`/`manufacturerId`/`brandId`, `limit` (default 20, maximum 100) and authenticated `cursor` (maximum 4096 characters). The broader target would extend that same route with `barcode`, `branchId`, POS/STOCK contexts, `supplierId` and `customerId`. Those parameters are rejected by the installed controller; `q` and `barcode` are not yet a supported pair, and structured scans still belong to a future barcode resolver. Context is never an authorization grant.
 
 - Default context `CATALOG`; POS/STOCK require an authorized branch. POS defaults to active, branch-visible products; draft/inactive inclusion requires catalog-management permissions. Out-of-stock products remain discoverable with a shortage label; no stock reservation is implied.
 - `customerId`, if supplied, must be authorized and pricing derives the customer's permitted tier; do not trust an arbitrary client price tier.
@@ -85,3 +91,6 @@ Search is advisory and may race with another till. Cart quote and final posting 
 - Test out-of-stock/expired/recalled lots, kg/pack availability, enrichment failure, permission revocation between pages, effective-price changes, and checkout rejecting an item that became unsafe or unavailable after search.
 - Redis is optional later for versioned catalog metadata only, with authorization-aware keys/invalidation; never make cached stock/prices authoritative. First optimize queries, indexes and resource limits if benchmarks miss agreed budgets.
 - Evaluate OpenSearch/Elasticsearch only when measured database limits or required advanced relevance justify it. Feed it through transactional outbox events with tenant-scoped documents, deduplication, version ordering, deletion handling, lag monitoring and rebuild/cutover procedures. PostgreSQL still owns truth; current authorization and checkout validation remain mandatory.
+### Installed manufacturer part-number candidates
+
+The current descriptive part field joins draft variants directly for case-sensitive NFC/outer-trim exact and literal-prefix matches, with no part substring/fuzzy candidates or uniqueness assumption. V23 indexes tenant and C-collated part text; query binding retains significant part case separately from name/SKU normalization. Current filters/ranking/deduplication/timeouts apply. See [part-number search contract](../../contracts/catalog-part-number-search.md).

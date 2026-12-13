@@ -1,5 +1,7 @@
 # Notifications and localization — backend design
 
+> **Core-first delivery priority (8 December 2026):** Essential supported-language usability in core; E1 messaging/expanded coverage; P1 presentation. See the [approved execution roadmap](../../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 ## Scope and implementation baseline
 - Proposed backend design for [requirements](../../../features/notifications-localization/README.md); see [shared architecture](../../architecture.md).
 - Runtime follows the shared architecture baseline for Java and Spring versions; Spring Boot modular monolith, PostgreSQL with Flyway; notification delivery is asynchronous and never the source of business truth.

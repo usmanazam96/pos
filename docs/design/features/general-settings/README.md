@@ -1,5 +1,11 @@
 # General settings — backend implementation design
 
+11 December authoritative context: [reviewed branch jurisdiction/currency](../../contracts/branch-context.md) now has immutable timezone-backed source capture, independent approval, review deadlines, withdrawal and fresh exact-match facts. Currency remains explicitly PKR/2 under the current ledger contract. Tax/compliance adapters and catalog activation remain fail-closed; context approval does not relink existing sources or confer trading authority. See implementation status for actual verification.
+
+
+
+> **Core-first delivery priority (8 December 2026):** C1-C6 owner-backed operational policies/configuration; P1 preference richness. See the [approved execution roadmap](../../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 [Requirements](../../../features/general-settings/README.md) · [Architecture](../../architecture.md) · [Frontend](../../frontend/features/general-settings/README.md) · [Permission matrix](../user-access/permission-matrix.md)
 
 ## Components and authority

@@ -1,5 +1,11 @@
 # Regulated products backend design
 
+11 December compliance owner: [classification and independent review](../../contracts/compliance-classification.md) now record explicit APPLICABLE/NOT_APPLICABLE decisions, review deadlines, immutable evidence, terminal withdrawal and advisory inspection. APPLICABLE still requires profile controls; both production tax/compliance readiness bindings deny. No catalog activation or trading authority is added. See implementation status for actual verification.
+
+
+
+> **Core-first delivery priority (8 December 2026):** Mandatory applicable gate before affected trading; verified policy, never deferred to polish. See the [approved execution roadmap](../../../core-first-roadmap.md) for sequence and completion gates. Existing requirements and legal/safety gates remain in force; this is not an implementation claim.
+
 [Requirements](../../../features/regulated-products/README.md) · [Shared architecture](../../architecture.md)
 
 ## Read and recovery contracts
